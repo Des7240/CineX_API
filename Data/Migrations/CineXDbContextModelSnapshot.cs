@@ -36,6 +36,10 @@ namespace CineX_API.Data.Migrations
                     b.Property<int>("SequenceOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Summary")
                         .HasColumnType("text");
 
@@ -48,6 +52,98 @@ namespace CineX_API.Data.Migrations
                     b.HasIndex("ProjectId");
 
                     b.ToTable("Acts");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ProjectId = 1,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Thám tử Lâm nhận vụ án đầu tiên",
+                            Title = "Hồi I - Khởi đầu"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ProjectId = 1,
+                            SequenceOrder = 2,
+                            Status = "IN_PROGRESS",
+                            Summary = "Lâm và Linh bắt đầu điều tra",
+                            Title = "Hồi II - Điều tra"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ProjectId = 1,
+                            SequenceOrder = 3,
+                            Status = "WAITING",
+                            Summary = "Manh mối dẫn đến nguy hiểm",
+                            Title = "Hồi III - Nguy hiểm"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ProjectId = 1,
+                            SequenceOrder = 4,
+                            Status = "WAITING",
+                            Summary = "Sự thật được phơi bày",
+                            Title = "Hồi IV - Kết cục"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ProjectId = 2,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Những người bạn gặp lại nhau",
+                            Title = "Hồi I - Gặp gỡ"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ProjectId = 2,
+                            SequenceOrder = 2,
+                            Status = "IN_PROGRESS",
+                            Summary = "Các mối quan hệ bắt đầu rạn nứt",
+                            Title = "Hồi II - Mâu thuẫn"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ProjectId = 2,
+                            SequenceOrder = 3,
+                            Status = "WAITING",
+                            Summary = "Tìm lại tình bạn",
+                            Title = "Hồi III - Hòa giải"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ProjectId = 3,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Gia đình chuyển vào ngôi nhà cũ",
+                            Title = "Hồi I - Chuyển đến"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ProjectId = 3,
+                            SequenceOrder = 2,
+                            Status = "DONE",
+                            Summary = "Những sự kiện kỳ lạ xảy ra",
+                            Title = "Hồi II - Bí ẩn"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ProjectId = 3,
+                            SequenceOrder = 3,
+                            Status = "IN_PROGRESS",
+                            Summary = "Đối mặt với bí mật ngôi nhà",
+                            Title = "Hồi III - Đối mặt"
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.Character", b =>
@@ -80,6 +176,32 @@ namespace CineX_API.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Characters");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CastingStatus = "APPROVED",
+                            Description = "Thám tử Nam, cứng rắn và tận tâm với công việc",
+                            Name = "Lâm",
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CastingStatus = "APPROVED",
+                            Description = "Nữ luật sư tài ba, quyết đoán",
+                            Name = "Linh",
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CastingStatus = "PENDING",
+                            Description = "Đồng sự của Lâm",
+                            Name = "Minh",
+                            Role = "SUPPORT"
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.Location", b =>
@@ -109,6 +231,40 @@ namespace CineX_API.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Locations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Nhà Hát Lớn",
+                            Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround",
+                            Setting = "INT",
+                            Time = "NIGHT"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Phố Cũ Hàng Nón",
+                            Notes = "Quay vào buổi sáng, tránh đám đông",
+                            Setting = "EXT",
+                            Time = "DAY"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Nhà Máy Khai Thác",
+                            Notes = "Cấu trúc bê tông bị phá hủy, yêu cầu an toàn cao",
+                            Setting = "INT",
+                            Time = "NIGHT"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Quán Cà Phê Vỉa Hè",
+                            Notes = "Bàn ghế gỗ cũ, không quá sáng",
+                            Setting = "EXT",
+                            Time = "DAY"
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.Project", b =>
@@ -120,10 +276,19 @@ namespace CineX_API.Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("CrewCount")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
+
+                    b.Property<string>("Director")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Genre")
                         .HasColumnType("text");
@@ -131,8 +296,15 @@ namespace CineX_API.Data.Migrations
                     b.Property<string>("PosterUrl")
                         .HasColumnType("text");
 
+                    b.Property<double>("Progress")
+                        .HasColumnType("double precision");
+
                     b.Property<DateTime?>("StartDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -141,6 +313,53 @@ namespace CineX_API.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Projects");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 45,
+                            Description = "Câu chuyện về một thám tử tìm kiếm sự thật giữa những bóng tối của thành phố.",
+                            Director = "Nguyễn A",
+                            EndDate = new DateTime(2024, 6, 30, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Tâm lý - Tội phạm",
+                            PosterUrl = "https://via.placeholder.com/300x450/FF4D00/FFFFFF?text=Project+1",
+                            Progress = 0.65000000000000002,
+                            StartDate = new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "SHOOTING",
+                            Title = "Ánh Sáng Thành Phố"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 38,
+                            Description = "Một bộ phim về tình bạn, tình yêu và những lựa chọn cuộc đời.",
+                            Director = "Trần B",
+                            EndDate = new DateTime(2024, 8, 15, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Drama",
+                            PosterUrl = "https://via.placeholder.com/300x450/4C6EF5/FFFFFF?text=Project+2",
+                            Progress = 0.40000000000000002,
+                            StartDate = new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "SHOOTING",
+                            Title = "Mưa Hè"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 32,
+                            Description = "Một bộ phim kinh dị về những bí mật ẩn giấu trong ngôi nhà cũ.",
+                            Director = "Lê C",
+                            EndDate = new DateTime(2024, 7, 20, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Kinh dị",
+                            PosterUrl = "https://via.placeholder.com/300x450/51CF66/FFFFFF?text=Project+3",
+                            Progress = 0.84999999999999998,
+                            StartDate = new DateTime(2024, 2, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "POST_PRODUCTION",
+                            Title = "Quái Vật Đêm"
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.Scene", b =>
@@ -183,6 +402,236 @@ namespace CineX_API.Data.Migrations
                     b.HasIndex("LocationId");
 
                     b.ToTable("Scenes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ActId = 1,
+                            LocationId = 1,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Thám tử Lâm nhận được tin nhắn bí ẩn",
+                            Time = "NIGHT",
+                            Title = "Lâm nhận lệnh"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ActId = 1,
+                            LocationId = 2,
+                            SceneNumber = "2",
+                            Setting = "EXT",
+                            Status = "DONE",
+                            Summary = "Lâm dạo quanh hiện trường đầu tiên",
+                            Time = "DAY",
+                            Title = "Phố cũ ban mai"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ActId = 1,
+                            LocationId = 3,
+                            SceneNumber = "3",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Lâm gặp nhân chứng trong nhà máy cũ",
+                            Time = "NIGHT",
+                            Title = "Cuộc chạm mặt đầu tiên"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ActId = 2,
+                            LocationId = 2,
+                            SceneNumber = "4",
+                            Setting = "EXT",
+                            Status = "DONE",
+                            Summary = "Lâm và Linh khảo sát phố cũ",
+                            Time = "DAY",
+                            Title = "Điều tra ngoại cảnh"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ActId = 2,
+                            LocationId = 1,
+                            SceneNumber = "5",
+                            Setting = "INT",
+                            Status = "IN_PROGRESS",
+                            Summary = "Hai người trao đổi bằng chứng tại nhà hát",
+                            Time = "NIGHT",
+                            Title = "Cuộc họp bí mật"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ActId = 2,
+                            LocationId = 3,
+                            SceneNumber = "6",
+                            Setting = "INT",
+                            Status = "IN_PROGRESS",
+                            Summary = "Phát hiện âm mưu trong nhà máy",
+                            Time = "NIGHT",
+                            Title = "Đối mặt kẻ gian"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ActId = 3,
+                            LocationId = 1,
+                            SceneNumber = "7",
+                            Setting = "INT",
+                            Status = "TODO",
+                            Summary = "Lâm bị dụ vào bẫy",
+                            Time = "NIGHT",
+                            Title = "Bẫy tại nhà hát"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ActId = 3,
+                            LocationId = 2,
+                            SceneNumber = "8",
+                            Setting = "EXT",
+                            Status = "TODO",
+                            Summary = "Cuộc truy đuổi ngoài phố",
+                            Time = "DAY",
+                            Title = "Đuổi bắt trên phố"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ActId = 4,
+                            LocationId = 1,
+                            SceneNumber = "9",
+                            Setting = "INT",
+                            Status = "TODO",
+                            Summary = "Tất cả được phơi bày dưới ánh đèn nhà hát",
+                            Time = "NIGHT",
+                            Title = "Phơi bày sự thật"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ActId = 4,
+                            LocationId = 3,
+                            SceneNumber = "10",
+                            Setting = "INT",
+                            Status = "TODO",
+                            Summary = "Cảnh kết thúc trong nhà máy",
+                            Time = "NIGHT",
+                            Title = "Kết thúc"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ActId = 5,
+                            LocationId = 4,
+                            SceneNumber = "1",
+                            Setting = "EXT",
+                            Status = "DONE",
+                            Summary = "Nhóm bạn gặp lại tại quán quen",
+                            Time = "DAY",
+                            Title = "Buổi sáng quán cà phê"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ActId = 5,
+                            LocationId = 4,
+                            SceneNumber = "2",
+                            Setting = "EXT",
+                            Status = "DONE",
+                            Summary = "Hồi ký về kỳ nghỉ hè xưa",
+                            Time = "DAY",
+                            Title = "Ký ức mùa hè"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ActId = 6,
+                            LocationId = 4,
+                            SceneNumber = "3",
+                            Setting = "EXT",
+                            Status = "IN_PROGRESS",
+                            Summary = "Cuộc cãi vã tại quán cà phê",
+                            Time = "DAY",
+                            Title = "Mâu thuẫn bùng phát"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            ActId = 7,
+                            LocationId = 4,
+                            SceneNumber = "4",
+                            Setting = "EXT",
+                            Status = "TODO",
+                            Summary = "Tình bạn được hàn gắn",
+                            Time = "DAY",
+                            Title = "Hòa giải"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            ActId = 8,
+                            LocationId = 1,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Gia đình đặt chân vào ngôi nhà",
+                            Time = "NIGHT",
+                            Title = "Đêm đầu tiên"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ActId = 8,
+                            LocationId = 3,
+                            SceneNumber = "2",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Tiếng kỳ lạ từ tầng hầm",
+                            Time = "NIGHT",
+                            Title = "Tiếng động lạ"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            ActId = 9,
+                            LocationId = 1,
+                            SceneNumber = "3",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Phát hiện căn phòng bí mật",
+                            Time = "NIGHT",
+                            Title = "Khám phá tầng hầm"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            ActId = 9,
+                            LocationId = 3,
+                            SceneNumber = "4",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Hiểu được lịch sử ngôi nhà",
+                            Time = "NIGHT",
+                            Title = "Bí mật được hé lộ"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            ActId = 10,
+                            LocationId = 1,
+                            SceneNumber = "5",
+                            Setting = "INT",
+                            Status = "IN_PROGRESS",
+                            Summary = "Đối mặt trực tiếp với bí ẩn",
+                            Time = "NIGHT",
+                            Title = "Đêm kinh hoàng"
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.SceneCharacter", b =>
@@ -198,6 +647,88 @@ namespace CineX_API.Data.Migrations
                     b.HasIndex("CharacterId");
 
                     b.ToTable("SceneCharacters");
+
+                    b.HasData(
+                        new
+                        {
+                            SceneId = 1,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 2,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 2,
+                            CharacterId = 3
+                        },
+                        new
+                        {
+                            SceneId = 3,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 4,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 4,
+                            CharacterId = 2
+                        },
+                        new
+                        {
+                            SceneId = 5,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 5,
+                            CharacterId = 2
+                        },
+                        new
+                        {
+                            SceneId = 6,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 6,
+                            CharacterId = 3
+                        },
+                        new
+                        {
+                            SceneId = 7,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 8,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 8,
+                            CharacterId = 3
+                        },
+                        new
+                        {
+                            SceneId = 9,
+                            CharacterId = 1
+                        },
+                        new
+                        {
+                            SceneId = 9,
+                            CharacterId = 2
+                        },
+                        new
+                        {
+                            SceneId = 10,
+                            CharacterId = 1
+                        });
                 });
 
             modelBuilder.Entity("CineX_API.Models.Act", b =>
