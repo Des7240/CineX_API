@@ -6,8 +6,11 @@ using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace CineX_API.Controllers;
 
+[Authorize]
 public class CharactersController : ODataController
 {
     private readonly CineXDbContext _context;

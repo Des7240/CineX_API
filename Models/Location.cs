@@ -23,6 +23,9 @@ public class Location
 
     public string? Notes { get; set; }
 
+    public int? ProjectId { get; set; }
+    public virtual Project? Project { get; set; }
+
     // Navigation property
     public virtual ICollection<Scene>? Scenes { get; set; }
 }

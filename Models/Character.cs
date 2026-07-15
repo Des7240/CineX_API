@@ -26,5 +26,8 @@ public class Character
     public string? CastingStatus { get; set; }
 
     // Navigation property
+    public int? ProjectId { get; set; }
+    public virtual Project? Project { get; set; }
+
     public virtual ICollection<SceneCharacter>? SceneCharacters { get; set; }
 }

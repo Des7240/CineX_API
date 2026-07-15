@@ -38,4 +38,6 @@ public class Project
 
     // Navigation property
     public virtual ICollection<Act>? Acts { get; set; }
+    public virtual ICollection<Character>? Characters { get; set; }
+    public virtual ICollection<Location>? Locations { get; set; }
 }

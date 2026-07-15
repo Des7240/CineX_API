@@ -7,8 +7,11 @@ using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Microsoft.EntityFrameworkCore;
 
+using Microsoft.AspNetCore.Authorization;
+
 namespace CineX_API.Controllers;
 
+[Authorize]
 public class ProjectsController : ODataController
 {
     private readonly CineXDbContext _context;

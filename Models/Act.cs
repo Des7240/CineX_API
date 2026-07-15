@@ -24,6 +24,8 @@ public class Act
     /// <summary>WAITING / IN_PROGRESS / DONE</summary>
     public string Status { get; set; } = "WAITING";
 
+    public bool IsDeleted { get; set; } = false;
+
     // Navigation properties
     [ForeignKey(nameof(ProjectId))]
     public virtual Project? Project { get; set; }

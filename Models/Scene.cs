@@ -32,6 +32,8 @@ public class Scene
 
     public string? Summary { get; set; }
 
+    public bool IsDeleted { get; set; } = false;
+
     // Navigation properties
     [ForeignKey(nameof(ActId))]
     public virtual Act? Act { get; set; }
