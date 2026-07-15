@@ -30,6 +30,9 @@ namespace CineX_API.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("ProjectId")
                         .HasColumnType("integer");
 
@@ -56,8 +59,9 @@ namespace CineX_API.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            ProjectId = 1,
+                            Id = 101,
+                            IsDeleted = false,
+                            ProjectId = 101,
                             SequenceOrder = 1,
                             Status = "DONE",
                             Summary = "Thám tử Lâm nhận vụ án đầu tiên",
@@ -65,8 +69,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            ProjectId = 1,
+                            Id = 102,
+                            IsDeleted = false,
+                            ProjectId = 101,
                             SequenceOrder = 2,
                             Status = "IN_PROGRESS",
                             Summary = "Lâm và Linh bắt đầu điều tra",
@@ -74,8 +79,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 3,
-                            ProjectId = 1,
+                            Id = 103,
+                            IsDeleted = false,
+                            ProjectId = 101,
                             SequenceOrder = 3,
                             Status = "WAITING",
                             Summary = "Manh mối dẫn đến nguy hiểm",
@@ -83,8 +89,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 4,
-                            ProjectId = 1,
+                            Id = 104,
+                            IsDeleted = false,
+                            ProjectId = 101,
                             SequenceOrder = 4,
                             Status = "WAITING",
                             Summary = "Sự thật được phơi bày",
@@ -92,8 +99,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 5,
-                            ProjectId = 2,
+                            Id = 105,
+                            IsDeleted = false,
+                            ProjectId = 102,
                             SequenceOrder = 1,
                             Status = "DONE",
                             Summary = "Những người bạn gặp lại nhau",
@@ -101,8 +109,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 6,
-                            ProjectId = 2,
+                            Id = 106,
+                            IsDeleted = false,
+                            ProjectId = 102,
                             SequenceOrder = 2,
                             Status = "IN_PROGRESS",
                             Summary = "Các mối quan hệ bắt đầu rạn nứt",
@@ -110,8 +119,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 7,
-                            ProjectId = 2,
+                            Id = 107,
+                            IsDeleted = false,
+                            ProjectId = 102,
                             SequenceOrder = 3,
                             Status = "WAITING",
                             Summary = "Tìm lại tình bạn",
@@ -119,8 +129,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 8,
-                            ProjectId = 3,
+                            Id = 108,
+                            IsDeleted = false,
+                            ProjectId = 103,
                             SequenceOrder = 1,
                             Status = "DONE",
                             Summary = "Gia đình chuyển vào ngôi nhà cũ",
@@ -128,8 +139,9 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 9,
-                            ProjectId = 3,
+                            Id = 109,
+                            IsDeleted = false,
+                            ProjectId = 103,
                             SequenceOrder = 2,
                             Status = "DONE",
                             Summary = "Những sự kiện kỳ lạ xảy ra",
@@ -137,12 +149,53 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 10,
-                            ProjectId = 3,
+                            Id = 110,
+                            IsDeleted = false,
+                            ProjectId = 103,
                             SequenceOrder = 3,
                             Status = "IN_PROGRESS",
                             Summary = "Đối mặt với bí mật ngôi nhà",
                             Title = "Hồi III - Đối mặt"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            IsDeleted = false,
+                            ProjectId = 104,
+                            SequenceOrder = 1,
+                            Status = "WAITING",
+                            Summary = "Các thành viên đặc nhiệm hội tụ",
+                            Title = "Hồi I - Tập hợp"
+                        },
+                        new
+                        {
+                            Id = 112,
+                            IsDeleted = false,
+                            ProjectId = 104,
+                            SequenceOrder = 2,
+                            Status = "WAITING",
+                            Summary = "Đột nhập vào căn cứ ngầm",
+                            Title = "Hồi II - Xâm nhập"
+                        },
+                        new
+                        {
+                            Id = 113,
+                            IsDeleted = false,
+                            ProjectId = 105,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Hành khách lên xe trong đêm bão",
+                            Title = "Hồi I - Lên xe"
+                        },
+                        new
+                        {
+                            Id = 114,
+                            IsDeleted = false,
+                            ProjectId = 105,
+                            SequenceOrder = 2,
+                            Status = "DONE",
+                            Summary = "Những bí mật dần bị lột trần",
+                            Title = "Hồi II - Sự thật"
                         });
                 });
 
@@ -170,36 +223,125 @@ namespace CineX_API.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Role")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("Characters");
 
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = 101,
                             CastingStatus = "APPROVED",
                             Description = "Thám tử Nam, cứng rắn và tận tâm với công việc",
                             Name = "Lâm",
+                            ProjectId = 101,
                             Role = "MAIN"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 102,
                             CastingStatus = "APPROVED",
                             Description = "Nữ luật sư tài ba, quyết đoán",
                             Name = "Linh",
+                            ProjectId = 101,
                             Role = "MAIN"
                         },
                         new
                         {
-                            Id = 3,
+                            Id = 103,
                             CastingStatus = "PENDING",
                             Description = "Đồng sự của Lâm",
                             Name = "Minh",
+                            ProjectId = 101,
+                            Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 104,
+                            CastingStatus = "APPROVED",
+                            Description = "Nhân chứng cốt lõi của vụ án mạng",
+                            Name = "Hải",
+                            ProjectId = 101,
+                            Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 105,
+                            CastingStatus = "PENDING",
+                            Description = "Người đi đường hoảng loạn khi thấy thi thể",
+                            Name = "Phương",
+                            ProjectId = 101,
+                            Role = "CROWD"
+                        },
+                        new
+                        {
+                            Id = 106,
+                            CastingStatus = "APPROVED",
+                            Description = "Chàng sinh viên nghèo đầy nghị lực",
+                            Name = "Hùng",
+                            ProjectId = 102,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            CastingStatus = "APPROVED",
+                            Description = "Cô tiểu thư đài các say mê nghệ thuật",
+                            Name = "Vy",
+                            ProjectId = 102,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            CastingStatus = "APPROVED",
+                            Description = "Người gác cổng bí ẩn có hành tung kỳ lạ",
+                            Name = "Ông Năm",
+                            ProjectId = 103,
+                            Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            CastingStatus = "PENDING",
+                            Description = "Đặc nhiệm quả cảm, kỹ năng võ thuật đỉnh cao",
+                            Name = "Sơn",
+                            ProjectId = 104,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 110,
+                            CastingStatus = "PENDING",
+                            Description = "Nữ hacker chuyên nghiệp cung cấp thông tin",
+                            Name = "Dung",
+                            ProjectId = 104,
+                            Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            CastingStatus = "APPROVED",
+                            Description = "Tài xế trung niên ít nói đầy suy tư",
+                            Name = "Bác Tài",
+                            ProjectId = 105,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 112,
+                            CastingStatus = "APPROVED",
+                            Description = "Vị khách bí ẩn lên xe giữa đêm mưa",
+                            Name = "Khách Lạ",
+                            ProjectId = 105,
                             Role = "SUPPORT"
                         });
                 });
@@ -222,6 +364,9 @@ namespace CineX_API.Data.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("text");
 
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Setting")
                         .HasColumnType("text");
 
@@ -230,40 +375,73 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProjectId");
+
                     b.ToTable("Locations");
 
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = 101,
                             Name = "Nhà Hát Lớn",
                             Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround",
+                            ProjectId = 101,
                             Setting = "INT",
                             Time = "NIGHT"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 102,
                             Name = "Phố Cũ Hàng Nón",
                             Notes = "Quay vào buổi sáng, tránh đám đông",
+                            ProjectId = 101,
                             Setting = "EXT",
                             Time = "DAY"
                         },
                         new
                         {
-                            Id = 3,
+                            Id = 103,
                             Name = "Nhà Máy Khai Thác",
                             Notes = "Cấu trúc bê tông bị phá hủy, yêu cầu an toàn cao",
+                            ProjectId = 101,
                             Setting = "INT",
                             Time = "NIGHT"
                         },
                         new
                         {
-                            Id = 4,
+                            Id = 104,
                             Name = "Quán Cà Phê Vỉa Hè",
                             Notes = "Bàn ghế gỗ cũ, không quá sáng",
+                            ProjectId = 102,
                             Setting = "EXT",
                             Time = "DAY"
+                        },
+                        new
+                        {
+                            Id = 105,
+                            Name = "Trường Đại Học",
+                            Notes = "Hội trường rộng, kiến trúc cổ",
+                            ProjectId = 103,
+                            Setting = "INT",
+                            Time = "DAY"
+                        },
+                        new
+                        {
+                            Id = 106,
+                            Name = "Biệt Thự Bỏ Hoang",
+                            Notes = "Không khí rùng rợn, chuẩn bị thiết bị chống nước",
+                            ProjectId = 104,
+                            Setting = "EXT",
+                            Time = "NIGHT"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            Name = "Trạm Dừng Chân",
+                            Notes = "Không gian ấm cúng tương phản với giông bão bên ngoài",
+                            ProjectId = 105,
+                            Setting = "INT",
+                            Time = "NIGHT"
                         });
                 });
 
@@ -317,8 +495,8 @@ namespace CineX_API.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Id = 101,
+                            CreatedAt = new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Local),
                             CrewCount = 45,
                             Description = "Câu chuyện về một thám tử tìm kiếm sự thật giữa những bóng tối của thành phố.",
                             Director = "Nguyễn A",
@@ -332,8 +510,8 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Id = 102,
+                            CreatedAt = new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Local),
                             CrewCount = 38,
                             Description = "Một bộ phim về tình bạn, tình yêu và những lựa chọn cuộc đời.",
                             Director = "Trần B",
@@ -347,8 +525,8 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 3,
-                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Id = 103,
+                            CreatedAt = new DateTime(2024, 2, 1, 0, 0, 0, 0, DateTimeKind.Local),
                             CrewCount = 32,
                             Description = "Một bộ phim kinh dị về những bí mật ẩn giấu trong ngôi nhà cũ.",
                             Director = "Lê C",
@@ -359,6 +537,36 @@ namespace CineX_API.Data.Migrations
                             StartDate = new DateTime(2024, 2, 1, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "POST_PRODUCTION",
                             Title = "Quái Vật Đêm"
+                        },
+                        new
+                        {
+                            Id = 104,
+                            CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 50,
+                            Description = "Hành trình tiêu diệt thế lực hắc ám ẩn dật dưới lòng thành phố hiện đại.",
+                            Director = "Phạm D",
+                            EndDate = new DateTime(2026, 12, 12, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Hành động",
+                            PosterUrl = "https://via.placeholder.com/300x450/FFC9C9/000000?text=Project+4",
+                            Progress = 0.0,
+                            StartDate = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "PLANNING",
+                            Title = "Biệt Đội Săn Bóng Đêm"
+                        },
+                        new
+                        {
+                            Id = 105,
+                            CreatedAt = new DateTime(2025, 6, 20, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 20,
+                            Description = "Một chuyến xe định mệnh mang theo những hành khách mang các câu chuyện bí mật.",
+                            Director = "Hoàng E",
+                            EndDate = new DateTime(2025, 11, 25, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Kịch tính",
+                            PosterUrl = "https://via.placeholder.com/300x450/12B886/FFFFFF?text=Project+5",
+                            Progress = 1.0,
+                            StartDate = new DateTime(2025, 6, 20, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "COMPLETED",
+                            Title = "Chuyến Xe Cuối Cùng"
                         });
                 });
 
@@ -372,6 +580,9 @@ namespace CineX_API.Data.Migrations
 
                     b.Property<int>("ActId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("LocationId")
                         .HasColumnType("integer");
@@ -406,9 +617,10 @@ namespace CineX_API.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            ActId = 1,
-                            LocationId = 1,
+                            Id = 101,
+                            ActId = 101,
+                            IsDeleted = false,
+                            LocationId = 101,
                             SceneNumber = "1",
                             Setting = "INT",
                             Status = "DONE",
@@ -418,9 +630,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            ActId = 1,
-                            LocationId = 2,
+                            Id = 102,
+                            ActId = 101,
+                            IsDeleted = false,
+                            LocationId = 102,
                             SceneNumber = "2",
                             Setting = "EXT",
                             Status = "DONE",
@@ -430,9 +643,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 3,
-                            ActId = 1,
-                            LocationId = 3,
+                            Id = 103,
+                            ActId = 101,
+                            IsDeleted = false,
+                            LocationId = 103,
                             SceneNumber = "3",
                             Setting = "INT",
                             Status = "DONE",
@@ -442,9 +656,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 4,
-                            ActId = 2,
-                            LocationId = 2,
+                            Id = 104,
+                            ActId = 102,
+                            IsDeleted = false,
+                            LocationId = 102,
                             SceneNumber = "4",
                             Setting = "EXT",
                             Status = "DONE",
@@ -454,9 +669,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 5,
-                            ActId = 2,
-                            LocationId = 1,
+                            Id = 105,
+                            ActId = 102,
+                            IsDeleted = false,
+                            LocationId = 101,
                             SceneNumber = "5",
                             Setting = "INT",
                             Status = "IN_PROGRESS",
@@ -466,9 +682,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 6,
-                            ActId = 2,
-                            LocationId = 3,
+                            Id = 106,
+                            ActId = 102,
+                            IsDeleted = false,
+                            LocationId = 103,
                             SceneNumber = "6",
                             Setting = "INT",
                             Status = "IN_PROGRESS",
@@ -478,9 +695,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 7,
-                            ActId = 3,
-                            LocationId = 1,
+                            Id = 107,
+                            ActId = 103,
+                            IsDeleted = false,
+                            LocationId = 101,
                             SceneNumber = "7",
                             Setting = "INT",
                             Status = "TODO",
@@ -490,9 +708,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 8,
-                            ActId = 3,
-                            LocationId = 2,
+                            Id = 108,
+                            ActId = 103,
+                            IsDeleted = false,
+                            LocationId = 102,
                             SceneNumber = "8",
                             Setting = "EXT",
                             Status = "TODO",
@@ -502,9 +721,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 9,
-                            ActId = 4,
-                            LocationId = 1,
+                            Id = 109,
+                            ActId = 104,
+                            IsDeleted = false,
+                            LocationId = 101,
                             SceneNumber = "9",
                             Setting = "INT",
                             Status = "TODO",
@@ -514,9 +734,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 10,
-                            ActId = 4,
-                            LocationId = 3,
+                            Id = 110,
+                            ActId = 104,
+                            IsDeleted = false,
+                            LocationId = 103,
                             SceneNumber = "10",
                             Setting = "INT",
                             Status = "TODO",
@@ -526,9 +747,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 11,
-                            ActId = 5,
-                            LocationId = 4,
+                            Id = 111,
+                            ActId = 105,
+                            IsDeleted = false,
+                            LocationId = 104,
                             SceneNumber = "1",
                             Setting = "EXT",
                             Status = "DONE",
@@ -538,9 +760,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 12,
-                            ActId = 5,
-                            LocationId = 4,
+                            Id = 112,
+                            ActId = 105,
+                            IsDeleted = false,
+                            LocationId = 104,
                             SceneNumber = "2",
                             Setting = "EXT",
                             Status = "DONE",
@@ -550,9 +773,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 13,
-                            ActId = 6,
-                            LocationId = 4,
+                            Id = 113,
+                            ActId = 106,
+                            IsDeleted = false,
+                            LocationId = 104,
                             SceneNumber = "3",
                             Setting = "EXT",
                             Status = "IN_PROGRESS",
@@ -562,9 +786,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 14,
-                            ActId = 7,
-                            LocationId = 4,
+                            Id = 114,
+                            ActId = 107,
+                            IsDeleted = false,
+                            LocationId = 104,
                             SceneNumber = "4",
                             Setting = "EXT",
                             Status = "TODO",
@@ -574,9 +799,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 15,
-                            ActId = 8,
-                            LocationId = 1,
+                            Id = 115,
+                            ActId = 108,
+                            IsDeleted = false,
+                            LocationId = 105,
                             SceneNumber = "1",
                             Setting = "INT",
                             Status = "DONE",
@@ -586,9 +812,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 16,
-                            ActId = 8,
-                            LocationId = 3,
+                            Id = 116,
+                            ActId = 108,
+                            IsDeleted = false,
+                            LocationId = 105,
                             SceneNumber = "2",
                             Setting = "INT",
                             Status = "DONE",
@@ -598,9 +825,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 17,
-                            ActId = 9,
-                            LocationId = 1,
+                            Id = 117,
+                            ActId = 109,
+                            IsDeleted = false,
+                            LocationId = 105,
                             SceneNumber = "3",
                             Setting = "INT",
                             Status = "DONE",
@@ -610,9 +838,10 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 18,
-                            ActId = 9,
-                            LocationId = 3,
+                            Id = 118,
+                            ActId = 109,
+                            IsDeleted = false,
+                            LocationId = 105,
                             SceneNumber = "4",
                             Setting = "INT",
                             Status = "DONE",
@@ -622,15 +851,42 @@ namespace CineX_API.Data.Migrations
                         },
                         new
                         {
-                            Id = 19,
-                            ActId = 10,
-                            LocationId = 1,
+                            Id = 119,
+                            ActId = 110,
+                            IsDeleted = false,
+                            LocationId = 105,
                             SceneNumber = "5",
                             Setting = "INT",
                             Status = "IN_PROGRESS",
                             Summary = "Đối mặt trực tiếp với bí ẩn",
                             Time = "NIGHT",
                             Title = "Đêm kinh hoàng"
+                        },
+                        new
+                        {
+                            Id = 120,
+                            ActId = 111,
+                            IsDeleted = false,
+                            LocationId = 106,
+                            SceneNumber = "1",
+                            Setting = "EXT",
+                            Status = "TODO",
+                            Summary = "Sơn và Dung lên kế hoạch tác chiến tại ngoại ô",
+                            Time = "NIGHT",
+                            Title = "Tập hợp lực lượng"
+                        },
+                        new
+                        {
+                            Id = 121,
+                            ActId = 113,
+                            IsDeleted = false,
+                            LocationId = 107,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Bác Tài đón Khách Lạ lên xe giữa mưa to",
+                            Time = "NIGHT",
+                            Title = "Đón khách"
                         });
                 });
 
@@ -651,83 +907,223 @@ namespace CineX_API.Data.Migrations
                     b.HasData(
                         new
                         {
-                            SceneId = 1,
-                            CharacterId = 1
+                            SceneId = 101,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 2,
-                            CharacterId = 1
+                            SceneId = 102,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 2,
-                            CharacterId = 3
+                            SceneId = 102,
+                            CharacterId = 103
                         },
                         new
                         {
-                            SceneId = 3,
-                            CharacterId = 1
+                            SceneId = 103,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 4,
-                            CharacterId = 1
+                            SceneId = 103,
+                            CharacterId = 104
                         },
                         new
                         {
-                            SceneId = 4,
-                            CharacterId = 2
+                            SceneId = 104,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 5,
-                            CharacterId = 1
+                            SceneId = 104,
+                            CharacterId = 102
                         },
                         new
                         {
-                            SceneId = 5,
-                            CharacterId = 2
+                            SceneId = 105,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 6,
-                            CharacterId = 1
+                            SceneId = 105,
+                            CharacterId = 102
                         },
                         new
                         {
-                            SceneId = 6,
-                            CharacterId = 3
+                            SceneId = 106,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 7,
-                            CharacterId = 1
+                            SceneId = 106,
+                            CharacterId = 103
                         },
                         new
                         {
-                            SceneId = 8,
-                            CharacterId = 1
+                            SceneId = 106,
+                            CharacterId = 104
                         },
                         new
                         {
-                            SceneId = 8,
-                            CharacterId = 3
+                            SceneId = 107,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 9,
-                            CharacterId = 1
+                            SceneId = 108,
+                            CharacterId = 101
                         },
                         new
                         {
-                            SceneId = 9,
-                            CharacterId = 2
+                            SceneId = 108,
+                            CharacterId = 103
                         },
                         new
                         {
-                            SceneId = 10,
-                            CharacterId = 1
+                            SceneId = 109,
+                            CharacterId = 101
+                        },
+                        new
+                        {
+                            SceneId = 109,
+                            CharacterId = 102
+                        },
+                        new
+                        {
+                            SceneId = 110,
+                            CharacterId = 101
+                        },
+                        new
+                        {
+                            SceneId = 110,
+                            CharacterId = 105
+                        },
+                        new
+                        {
+                            SceneId = 111,
+                            CharacterId = 106
+                        },
+                        new
+                        {
+                            SceneId = 111,
+                            CharacterId = 107
+                        },
+                        new
+                        {
+                            SceneId = 112,
+                            CharacterId = 106
+                        },
+                        new
+                        {
+                            SceneId = 113,
+                            CharacterId = 106
+                        },
+                        new
+                        {
+                            SceneId = 113,
+                            CharacterId = 107
+                        },
+                        new
+                        {
+                            SceneId = 114,
+                            CharacterId = 106
+                        },
+                        new
+                        {
+                            SceneId = 115,
+                            CharacterId = 108
+                        },
+                        new
+                        {
+                            SceneId = 116,
+                            CharacterId = 108
+                        },
+                        new
+                        {
+                            SceneId = 117,
+                            CharacterId = 108
+                        },
+                        new
+                        {
+                            SceneId = 118,
+                            CharacterId = 108
+                        },
+                        new
+                        {
+                            SceneId = 120,
+                            CharacterId = 109
+                        },
+                        new
+                        {
+                            SceneId = 120,
+                            CharacterId = 110
+                        },
+                        new
+                        {
+                            SceneId = 121,
+                            CharacterId = 111
+                        },
+                        new
+                        {
+                            SceneId = 121,
+                            CharacterId = 112
+                        });
+                });
+
+            modelBuilder.Entity("CineX_API.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            FullName = "Biên Kịch Chính",
+                            PasswordHash = "955e4bf377f0ffb5748805f6e80b2d6a599d1945f7823e5904d9a6c117d74d1a",
+                            Role = "SCREENWRITER",
+                            Username = "writer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            FullName = "Nhà Sản Xuất Trưởng",
+                            PasswordHash = "3b827df64be8723c06f3630f9a2b535d88f619bcf8e0f11075677d248de30c6a",
+                            Role = "PRODUCER",
+                            Username = "producer"
                         });
                 });
 
@@ -738,6 +1134,26 @@ namespace CineX_API.Data.Migrations
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("CineX_API.Models.Character", b =>
+                {
+                    b.HasOne("CineX_API.Models.Project", "Project")
+                        .WithMany("Characters")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("CineX_API.Models.Location", b =>
+                {
+                    b.HasOne("CineX_API.Models.Project", "Project")
+                        .WithMany("Locations")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Project");
                 });
@@ -796,6 +1212,10 @@ namespace CineX_API.Data.Migrations
             modelBuilder.Entity("CineX_API.Models.Project", b =>
                 {
                     b.Navigation("Acts");
+
+                    b.Navigation("Characters");
+
+                    b.Navigation("Locations");
                 });
 
             modelBuilder.Entity("CineX_API.Models.Scene", b =>

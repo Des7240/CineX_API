@@ -27,10 +27,37 @@ if (!string.IsNullOrEmpty(connectionString) && connectionString.StartsWith("post
 }
 
 builder.Services.AddDbContext<CineXDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+        npgsqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorCodesToAdd: null)));
 
 // 3. Đăng ký Services
 builder.Services.AddScoped<IR2StorageService, R2StorageService>();
+
+// 3.5. Cấu hình JWT Authentication
+var secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? "SuperSecretKeyForCineXProjectNeedToBeLongEnough2026!";
+var key = System.Text.Encoding.UTF8.GetBytes(secretKey);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "CineX_Issuer",
+        ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "CineX_Audience",
+        IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key)
+    };
+});
 
 // 4. Cấu hình OData
 var modelBuilder = new ODataConventionModelBuilder();
@@ -92,12 +119,13 @@ app.MapScalarApiReference(options => {
     options.WithTitle("CineX API Documentation");
 });
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection(); // Tắt chuyển hướng HTTPS ở local để tránh lỗi chứng chỉ SSL tự ký (Self-signed certificate) trên trình duyệt Web
 
 // Kích hoạt CORS
 app.UseCors("AllowAll");
 
-// Open API - Tạm thời chưa có Authentication/Authorization theo yêu cầu của user
+// Kích hoạt Authentication & Authorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

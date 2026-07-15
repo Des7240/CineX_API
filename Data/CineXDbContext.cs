@@ -15,6 +15,7 @@ public class CineXDbContext : DbContext
     public DbSet<Character> Characters { get; set; }
     public DbSet<Scene> Scenes { get; set; }
     public DbSet<SceneCharacter> SceneCharacters { get; set; }
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,12 +34,25 @@ public class CineXDbContext : DbContext
             .HasOne(sc => sc.Character)
             .WithMany(c => c.SceneCharacters)
             .HasForeignKey(sc => sc.CharacterId);
-            
         // Thiết lập OnDelete Cascade cho Act khi Project bị xoá
         modelBuilder.Entity<Act>()
             .HasOne(a => a.Project)
             .WithMany(p => p.Acts)
             .HasForeignKey(a => a.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Thiết lập OnDelete Cascade cho Character khi Project bị xoá
+        modelBuilder.Entity<Character>()
+            .HasOne(c => c.Project)
+            .WithMany(p => p.Characters)
+            .HasForeignKey(c => c.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Thiết lập OnDelete Cascade cho Location khi Project bị xoá
+        modelBuilder.Entity<Location>()
+            .HasOne(l => l.Project)
+            .WithMany(p => p.Locations)
+            .HasForeignKey(l => l.ProjectId)
             .OnDelete(DeleteBehavior.Cascade);
             
         // Thiết lập OnDelete Cascade cho Scene khi Act bị xoá
@@ -54,118 +68,235 @@ public class CineXDbContext : DbContext
         modelBuilder.Entity<Project>().HasData(
             new Project
             {
-                Id = 1, Title = "Ánh Sáng Thành Phố", Genre = "Tâm lý - Tội phạm",
+                Id = 101, Title = "Ánh Sáng Thành Phố", Genre = "Tâm lý - Tội phạm",
                 Description = "Câu chuyện về một thám tử tìm kiếm sự thật giữa những bóng tối của thành phố.",
                 Director = "Nguyễn A",
                 StartDate = new DateTime(2024, 1, 15, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 6, 30, 0, 0, 0, DateTimeKind.Local),
                 PosterUrl = "https://via.placeholder.com/300x450/FF4D00/FFFFFF?text=Project+1",
                 Progress = 0.65, Status = "SHOOTING", CrewCount = 45,
-                CreatedAt = baseDate
+                CreatedAt = new DateTime(2024, 1, 15, 0, 0, 0, DateTimeKind.Local)
             },
             new Project
             {
-                Id = 2, Title = "Mưa Hè", Genre = "Drama",
+                Id = 102, Title = "Mưa Hè", Genre = "Drama",
                 Description = "Một bộ phim về tình bạn, tình yêu và những lựa chọn cuộc đời.",
                 Director = "Trần B",
                 StartDate = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 8, 15, 0, 0, 0, DateTimeKind.Local),
                 PosterUrl = "https://via.placeholder.com/300x450/4C6EF5/FFFFFF?text=Project+2",
                 Progress = 0.40, Status = "SHOOTING", CrewCount = 38,
-                CreatedAt = baseDate
+                CreatedAt = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Local)
             },
             new Project
             {
-                Id = 3, Title = "Quái Vật Đêm", Genre = "Kinh dị",
+                Id = 103, Title = "Quái Vật Đêm", Genre = "Kinh dị",
                 Description = "Một bộ phim kinh dị về những bí mật ẩn giấu trong ngôi nhà cũ.",
                 Director = "Lê C",
                 StartDate = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 7, 20, 0, 0, 0, DateTimeKind.Local),
                 PosterUrl = "https://via.placeholder.com/300x450/51CF66/FFFFFF?text=Project+3",
                 Progress = 0.85, Status = "POST_PRODUCTION", CrewCount = 32,
-                CreatedAt = baseDate
+                CreatedAt = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Local)
+            },
+            new Project
+            {
+                Id = 104, Title = "Biệt Đội Săn Bóng Đêm", Genre = "Hành động",
+                Description = "Hành trình tiêu diệt thế lực hắc ám ẩn dật dưới lòng thành phố hiện đại.",
+                Director = "Phạm D",
+                StartDate = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Local),
+                EndDate = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Local),
+                PosterUrl = "https://via.placeholder.com/300x450/FFC9C9/000000?text=Project+4",
+                Progress = 0.0, Status = "PLANNING", CrewCount = 50,
+                CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Local)
+            },
+            new Project
+            {
+                Id = 105, Title = "Chuyến Xe Cuối Cùng", Genre = "Kịch tính",
+                Description = "Một chuyến xe định mệnh mang theo những hành khách mang các câu chuyện bí mật.",
+                Director = "Hoàng E",
+                StartDate = new DateTime(2025, 6, 20, 0, 0, 0, DateTimeKind.Local),
+                EndDate = new DateTime(2025, 11, 25, 0, 0, 0, DateTimeKind.Local),
+                PosterUrl = "https://via.placeholder.com/300x450/12B886/FFFFFF?text=Project+5",
+                Progress = 1.0, Status = "COMPLETED", CrewCount = 20,
+                CreatedAt = new DateTime(2025, 6, 20, 0, 0, 0, DateTimeKind.Local)
             }
         );
 
-        // Seed Acts cho Project 1 (Ánh Sáng Thành Phố)
+        // Seed Acts cho các dự án
         modelBuilder.Entity<Act>().HasData(
-            new Act { Id = 1, ProjectId = 1, SequenceOrder = 1, Title = "Hồi I - Khởi đầu", Summary = "Thám tử Lâm nhận vụ án đầu tiên", Status = "DONE" },
-            new Act { Id = 2, ProjectId = 1, SequenceOrder = 2, Title = "Hồi II - Điều tra", Summary = "Lâm và Linh bắt đầu điều tra", Status = "IN_PROGRESS" },
-            new Act { Id = 3, ProjectId = 1, SequenceOrder = 3, Title = "Hồi III - Nguy hiểm", Summary = "Manh mối dẫn đến nguy hiểm", Status = "WAITING" },
-            new Act { Id = 4, ProjectId = 1, SequenceOrder = 4, Title = "Hồi IV - Kết cục", Summary = "Sự thật được phơi bày", Status = "WAITING" },
-            // Acts cho Project 2 (Mưa Hè)
-            new Act { Id = 5, ProjectId = 2, SequenceOrder = 1, Title = "Hồi I - Gặp gỡ", Summary = "Những người bạn gặp lại nhau", Status = "DONE" },
-            new Act { Id = 6, ProjectId = 2, SequenceOrder = 2, Title = "Hồi II - Mâu thuẫn", Summary = "Các mối quan hệ bắt đầu rạn nứt", Status = "IN_PROGRESS" },
-            new Act { Id = 7, ProjectId = 2, SequenceOrder = 3, Title = "Hồi III - Hòa giải", Summary = "Tìm lại tình bạn", Status = "WAITING" },
-            // Acts cho Project 3 (Quái Vật Đêm)
-            new Act { Id = 8, ProjectId = 3, SequenceOrder = 1, Title = "Hồi I - Chuyển đến", Summary = "Gia đình chuyển vào ngôi nhà cũ", Status = "DONE" },
-            new Act { Id = 9, ProjectId = 3, SequenceOrder = 2, Title = "Hồi II - Bí ẩn", Summary = "Những sự kiện kỳ lạ xảy ra", Status = "DONE" },
-            new Act { Id = 10, ProjectId = 3, SequenceOrder = 3, Title = "Hồi III - Đối mặt", Summary = "Đối mặt với bí mật ngôi nhà", Status = "IN_PROGRESS" }
+            // Acts cho Project 101 (Ánh Sáng Thành Phố)
+            new Act { Id = 101, ProjectId = 101, SequenceOrder = 1, Title = "Hồi I - Khởi đầu", Summary = "Thám tử Lâm nhận vụ án đầu tiên", Status = "DONE" },
+            new Act { Id = 102, ProjectId = 101, SequenceOrder = 2, Title = "Hồi II - Điều tra", Summary = "Lâm và Linh bắt đầu điều tra", Status = "IN_PROGRESS" },
+            new Act { Id = 103, ProjectId = 101, SequenceOrder = 3, Title = "Hồi III - Nguy hiểm", Summary = "Manh mối dẫn đến nguy hiểm", Status = "WAITING" },
+            new Act { Id = 104, ProjectId = 101, SequenceOrder = 4, Title = "Hồi IV - Kết cục", Summary = "Sự thật được phơi bày", Status = "WAITING" },
+            
+            // Acts cho Project 102 (Mưa Hè)
+            new Act { Id = 105, ProjectId = 102, SequenceOrder = 1, Title = "Hồi I - Gặp gỡ", Summary = "Những người bạn gặp lại nhau", Status = "DONE" },
+            new Act { Id = 106, ProjectId = 102, SequenceOrder = 2, Title = "Hồi II - Mâu thuẫn", Summary = "Các mối quan hệ bắt đầu rạn nứt", Status = "IN_PROGRESS" },
+            new Act { Id = 107, ProjectId = 102, SequenceOrder = 3, Title = "Hồi III - Hòa giải", Summary = "Tìm lại tình bạn", Status = "WAITING" },
+            
+            // Acts cho Project 103 (Quái Vật Đêm)
+            new Act { Id = 108, ProjectId = 103, SequenceOrder = 1, Title = "Hồi I - Chuyển đến", Summary = "Gia đình chuyển vào ngôi nhà cũ", Status = "DONE" },
+            new Act { Id = 109, ProjectId = 103, SequenceOrder = 2, Title = "Hồi II - Bí ẩn", Summary = "Những sự kiện kỳ lạ xảy ra", Status = "DONE" },
+            new Act { Id = 110, ProjectId = 103, SequenceOrder = 3, Title = "Hồi III - Đối mặt", Summary = "Đối mặt với bí mật ngôi nhà", Status = "IN_PROGRESS" },
+            
+            // Acts cho Project 104 (Biệt Đội Săn Bóng Đêm)
+            new Act { Id = 111, ProjectId = 104, SequenceOrder = 1, Title = "Hồi I - Tập hợp", Summary = "Các thành viên đặc nhiệm hội tụ", Status = "WAITING" },
+            new Act { Id = 112, ProjectId = 104, SequenceOrder = 2, Title = "Hồi II - Xâm nhập", Summary = "Đột nhập vào căn cứ ngầm", Status = "WAITING" },
+            
+            // Acts cho Project 105 (Chuyến Xe Cuối Cùng)
+            new Act { Id = 113, ProjectId = 105, SequenceOrder = 1, Title = "Hồi I - Lên xe", Summary = "Hành khách lên xe trong đêm bão", Status = "DONE" },
+            new Act { Id = 114, ProjectId = 105, SequenceOrder = 2, Title = "Hồi II - Sự thật", Summary = "Những bí mật dần bị lột trần", Status = "DONE" }
         );
 
         modelBuilder.Entity<Character>().HasData(
-            new Character { Id = 1, Name = "Lâm",  Role = "MAIN",    Description = "Thám tử Nam, cứng rắn và tận tâm với công việc", CastingStatus = "APPROVED" },
-            new Character { Id = 2, Name = "Linh", Role = "MAIN",    Description = "Nữ luật sư tài ba, quyết đoán",                  CastingStatus = "APPROVED" },
-            new Character { Id = 3, Name = "Minh", Role = "SUPPORT", Description = "Đồng sự của Lâm",                               CastingStatus = "PENDING" }
+            // Project 101 Characters
+            new Character { Id = 101, ProjectId = 101, Name = "Lâm",  Role = "MAIN",    Description = "Thám tử Nam, cứng rắn và tận tâm với công việc", CastingStatus = "APPROVED" },
+            new Character { Id = 102, ProjectId = 101, Name = "Linh", Role = "MAIN",    Description = "Nữ luật sư tài ba, quyết đoán",                  CastingStatus = "APPROVED" },
+            new Character { Id = 103, ProjectId = 101, Name = "Minh", Role = "SUPPORT", Description = "Đồng sự của Lâm",                               CastingStatus = "PENDING" },
+            new Character { Id = 104, ProjectId = 101, Name = "Hải",  Role = "SUPPORT", Description = "Nhân chứng cốt lõi của vụ án mạng",            CastingStatus = "APPROVED" },
+            new Character { Id = 105, ProjectId = 101, Name = "Phương", Role = "CROWD",   Description = "Người đi đường hoảng loạn khi thấy thi thể",    CastingStatus = "PENDING" },
+            
+            // Project 102 Characters
+            new Character { Id = 106, ProjectId = 102, Name = "Hùng", Role = "MAIN",    Description = "Chàng sinh viên nghèo đầy nghị lực",            CastingStatus = "APPROVED" },
+            new Character { Id = 107, ProjectId = 102, Name = "Vy",   Role = "MAIN",    Description = "Cô tiểu thư đài các say mê nghệ thuật",         CastingStatus = "APPROVED" },
+            
+            // Project 103 Characters
+            new Character { Id = 108, ProjectId = 103, Name = "Ông Năm", Role = "SUPPORT", Description = "Người gác cổng bí ẩn có hành tung kỳ lạ",      CastingStatus = "APPROVED" },
+            
+            // Project 104 Characters
+            new Character { Id = 109, ProjectId = 104, Name = "Sơn",  Role = "MAIN",    Description = "Đặc nhiệm quả cảm, kỹ năng võ thuật đỉnh cao",  CastingStatus = "PENDING" },
+            new Character { Id = 110, ProjectId = 104, Name = "Dung", Role = "SUPPORT", Description = "Nữ hacker chuyên nghiệp cung cấp thông tin",   CastingStatus = "PENDING" },
+            
+            // Project 105 Characters
+            new Character { Id = 111, ProjectId = 105, Name = "Bác Tài", Role = "MAIN",    Description = "Tài xế trung niên ít nói đầy suy tư",           CastingStatus = "APPROVED" },
+            new Character { Id = 112, ProjectId = 105, Name = "Khách Lạ", Role = "SUPPORT", Description = "Vị khách bí ẩn lên xe giữa đêm mưa",          CastingStatus = "APPROVED" }
         );
 
         modelBuilder.Entity<Location>().HasData(
-            new Location { Id = 1, Name = "Nhà Hát Lớn",       Setting = "INT", Time = "NIGHT", Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround" },
-            new Location { Id = 2, Name = "Phố Cũ Hàng Nón",  Setting = "EXT", Time = "DAY",   Notes = "Quay vào buổi sáng, tránh đám đông" },
-            new Location { Id = 3, Name = "Nhà Máy Khai Thác", Setting = "INT", Time = "NIGHT", Notes = "Cấu trúc bê tông bị phá hủy, yêu cầu an toàn cao" },
-            new Location { Id = 4, Name = "Quán Cà Phê Vỉa Hè",Setting = "EXT", Time = "DAY",  Notes = "Bàn ghế gỗ cũ, không quá sáng" }
+            // Project 101 Locations
+            new Location { Id = 101, ProjectId = 101, Name = "Nhà Hát Lớn",       Setting = "INT", Time = "NIGHT", Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround" },
+            new Location { Id = 102, ProjectId = 101, Name = "Phố Cũ Hàng Nón",  Setting = "EXT", Time = "DAY",   Notes = "Quay vào buổi sáng, tránh đám đông" },
+            new Location { Id = 103, ProjectId = 101, Name = "Nhà Máy Khai Thác", Setting = "INT", Time = "NIGHT", Notes = "Cấu trúc bê tông bị phá hủy, yêu cầu an toàn cao" },
+            
+            // Project 102 Locations
+            new Location { Id = 104, ProjectId = 102, Name = "Quán Cà Phê Vỉa Hè",Setting = "EXT", Time = "DAY",  Notes = "Bàn ghế gỗ cũ, không quá sáng" },
+            
+            // Project 103 Locations
+            new Location { Id = 105, ProjectId = 103, Name = "Trường Đại Học",    Setting = "INT", Time = "DAY",   Notes = "Hội trường rộng, kiến trúc cổ" },
+            
+            // Project 104 Locations
+            new Location { Id = 106, ProjectId = 104, Name = "Biệt Thự Bỏ Hoang",  Setting = "EXT", Time = "NIGHT", Notes = "Không khí rùng rợn, chuẩn bị thiết bị chống nước" },
+            
+            // Project 105 Locations
+            new Location { Id = 107, ProjectId = 105, Name = "Trạm Dừng Chân",     Setting = "INT", Time = "NIGHT", Notes = "Không gian ấm cúng tương phản với giông bão bên ngoài" }
         );
 
         modelBuilder.Entity<Scene>().HasData(
-            // ── Project 1 – Ánh Sáng Thành Phố ──────────────────────────────
-            // Act 1 (Hồi I)
-            new Scene { Id = 1,  ActId = 1, LocationId = 1, SceneNumber = "1",  Title = "Lâm nhận lệnh",          Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Thám tử Lâm nhận được tin nhắn bí ẩn" },
-            new Scene { Id = 2,  ActId = 1, LocationId = 2, SceneNumber = "2",  Title = "Phố cũ ban mai",          Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Lâm dạo quanh hiện trường đầu tiên" },
-            new Scene { Id = 3,  ActId = 1, LocationId = 3, SceneNumber = "3",  Title = "Cuộc chạm mặt đầu tiên", Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Lâm gặp nhân chứng trong nhà máy cũ" },
-            // Act 2 (Hồi II)
-            new Scene { Id = 4,  ActId = 2, LocationId = 2, SceneNumber = "4",  Title = "Điều tra ngoại cảnh",    Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Lâm và Linh khảo sát phố cũ" },
-            new Scene { Id = 5,  ActId = 2, LocationId = 1, SceneNumber = "5",  Title = "Cuộc họp bí mật",        Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Hai người trao đổi bằng chứng tại nhà hát" },
-            new Scene { Id = 6,  ActId = 2, LocationId = 3, SceneNumber = "6",  Title = "Đối mặt kẻ gian",        Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Phát hiện âm mưu trong nhà máy" },
-            // Act 3 (Hồi III)
-            new Scene { Id = 7,  ActId = 3, LocationId = 1, SceneNumber = "7",  Title = "Bẫy tại nhà hát",        Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Lâm bị dụ vào bẫy" },
-            new Scene { Id = 8,  ActId = 3, LocationId = 2, SceneNumber = "8",  Title = "Đuổi bắt trên phố",      Setting = "EXT", Time = "DAY",   Status = "TODO",        Summary = "Cuộc truy đuổi ngoài phố" },
-            // Act 4 (Hồi IV)
-            new Scene { Id = 9,  ActId = 4, LocationId = 1, SceneNumber = "9",  Title = "Phơi bày sự thật",       Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Tất cả được phơi bày dưới ánh đèn nhà hát" },
-            new Scene { Id = 10, ActId = 4, LocationId = 3, SceneNumber = "10", Title = "Kết thúc",               Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Cảnh kết thúc trong nhà máy" },
+            // ── Project 101 – Ánh Sáng Thành Phố ──────────────────────────────
+            new Scene { Id = 101,  ActId = 101, LocationId = 101, SceneNumber = "1",  Title = "Lâm nhận lệnh",          Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Thám tử Lâm nhận được tin nhắn bí ẩn" },
+            new Scene { Id = 102,  ActId = 101, LocationId = 102, SceneNumber = "2",  Title = "Phố cũ ban mai",          Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Lâm dạo quanh hiện trường đầu tiên" },
+            new Scene { Id = 103,  ActId = 101, LocationId = 103, SceneNumber = "3",  Title = "Cuộc chạm mặt đầu tiên", Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Lâm gặp nhân chứng trong nhà máy cũ" },
+            new Scene { Id = 104,  ActId = 102, LocationId = 102, SceneNumber = "4",  Title = "Điều tra ngoại cảnh",    Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Lâm và Linh khảo sát phố cũ" },
+            new Scene { Id = 105,  ActId = 102, LocationId = 101, SceneNumber = "5",  Title = "Cuộc họp bí mật",        Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Hai người trao đổi bằng chứng tại nhà hát" },
+            new Scene { Id = 106,  ActId = 102, LocationId = 103, SceneNumber = "6",  Title = "Đối mặt kẻ gian",        Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Phát hiện âm mưu trong nhà máy" },
+            new Scene { Id = 107,  ActId = 103, LocationId = 101, SceneNumber = "7",  Title = "Bẫy tại nhà hát",        Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Lâm bị dụ vào bẫy" },
+            new Scene { Id = 108,  ActId = 103, LocationId = 102, SceneNumber = "8",  Title = "Đuổi bắt trên phố",      Setting = "EXT", Time = "DAY",   Status = "TODO",        Summary = "Cuộc truy đuổi ngoài phố" },
+            new Scene { Id = 109,  ActId = 104, LocationId = 101, SceneNumber = "9",  Title = "Phơi bày sự thật",       Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Tất cả được phơi bày dưới ánh đèn nhà hát" },
+            new Scene { Id = 110,  ActId = 104, LocationId = 103, SceneNumber = "10", Title = "Kết thúc",               Setting = "INT", Time = "NIGHT", Status = "TODO",        Summary = "Cảnh kết thúc trong nhà máy" },
 
-            // ── Project 2 – Mưa Hè ───────────────────────────────────────────
-            new Scene { Id = 11, ActId = 5, LocationId = 4, SceneNumber = "1",  Title = "Buổi sáng quán cà phê",  Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Nhóm bạn gặp lại tại quán quen" },
-            new Scene { Id = 12, ActId = 5, LocationId = 4, SceneNumber = "2",  Title = "Ký ức mùa hè",           Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Hồi ký về kỳ nghỉ hè xưa" },
-            new Scene { Id = 13, ActId = 6, LocationId = 4, SceneNumber = "3",  Title = "Mâu thuẫn bùng phát",   Setting = "EXT", Time = "DAY",   Status = "IN_PROGRESS", Summary = "Cuộc cãi vã tại quán cà phê" },
-            new Scene { Id = 14, ActId = 7, LocationId = 4, SceneNumber = "4",  Title = "Hòa giải",               Setting = "EXT", Time = "DAY",   Status = "TODO",        Summary = "Tình bạn được hàn gắn" },
+            // ── Project 102 – Mưa Hè ───────────────────────────────────────────
+            new Scene { Id = 111, ActId = 105, LocationId = 104, SceneNumber = "1",  Title = "Buổi sáng quán cà phê",  Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Nhóm bạn gặp lại tại quán quen" },
+            new Scene { Id = 112, ActId = 105, LocationId = 104, SceneNumber = "2",  Title = "Ký ức mùa hè",           Setting = "EXT", Time = "DAY",   Status = "DONE",        Summary = "Hồi ký về kỳ nghỉ hè xưa" },
+            new Scene { Id = 113, ActId = 106, LocationId = 104, SceneNumber = "3",  Title = "Mâu thuẫn bùng phát",   Setting = "EXT", Time = "DAY",   Status = "IN_PROGRESS", Summary = "Cuộc cãi vã tại quán cà phê" },
+            new Scene { Id = 114, ActId = 107, LocationId = 104, SceneNumber = "4",  Title = "Hòa giải",               Setting = "EXT", Time = "DAY",   Status = "TODO",        Summary = "Tình bạn được hàn gắn" },
 
-            // ── Project 3 – Quái Vật Đêm ─────────────────────────────────────
-            new Scene { Id = 15, ActId = 8,  LocationId = 1, SceneNumber = "1", Title = "Đêm đầu tiên",           Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Gia đình đặt chân vào ngôi nhà" },
-            new Scene { Id = 16, ActId = 8,  LocationId = 3, SceneNumber = "2", Title = "Tiếng động lạ",          Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Tiếng kỳ lạ từ tầng hầm" },
-            new Scene { Id = 17, ActId = 9,  LocationId = 1, SceneNumber = "3", Title = "Khám phá tầng hầm",      Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Phát hiện căn phòng bí mật" },
-            new Scene { Id = 18, ActId = 9,  LocationId = 3, SceneNumber = "4", Title = "Bí mật được hé lộ",      Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Hiểu được lịch sử ngôi nhà" },
-            new Scene { Id = 19, ActId = 10, LocationId = 1, SceneNumber = "5", Title = "Đêm kinh hoàng",         Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Đối mặt trực tiếp với bí ẩn" }
+            // ── Project 103 – Quái Vật Đêm ─────────────────────────────────────
+            new Scene { Id = 115, ActId = 108, LocationId = 105, SceneNumber = "1", Title = "Đêm đầu tiên",           Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Gia đình đặt chân vào ngôi nhà" },
+            new Scene { Id = 116, ActId = 108, LocationId = 105, SceneNumber = "2", Title = "Tiếng động lạ",          Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Tiếng kỳ lạ từ tầng hầm" },
+            new Scene { Id = 117, ActId = 109, LocationId = 105, SceneNumber = "3", Title = "Khám phá tầng hầm",      Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Phát hiện căn phòng bí mật" },
+            new Scene { Id = 118, ActId = 109, LocationId = 105, SceneNumber = "4", Title = "Bí mật được hé lộ",      Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Hiểu được lịch sử ngôi nhà" },
+            new Scene { Id = 119, ActId = 110, LocationId = 105, SceneNumber = "5", Title = "Đêm kinh hoàng",         Setting = "INT", Time = "NIGHT", Status = "IN_PROGRESS", Summary = "Đối mặt trực tiếp với bí ẩn" },
+
+            // ── Project 104 – Biệt Đội Săn Bóng Đêm ─────────────────────────────
+            new Scene { Id = 120, ActId = 111, LocationId = 106, SceneNumber = "1", Title = "Tập hợp lực lượng",      Setting = "EXT", Time = "NIGHT", Status = "TODO",        Summary = "Sơn và Dung lên kế hoạch tác chiến tại ngoại ô" },
+
+            // ── Project 105 – Chuyến Xe Cuối Cùng ──────────────────────────────
+            new Scene { Id = 121, ActId = 113, LocationId = 107, SceneNumber = "1", Title = "Đón khách",              Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Bác Tài đón Khách Lạ lên xe giữa mưa to" }
         );
 
         // Seed SceneCharacters (liên kết Scene - Character)
         modelBuilder.Entity<SceneCharacter>().HasData(
-            // Project 1 scenes
-            new SceneCharacter { SceneId = 1, CharacterId = 1 },
-            new SceneCharacter { SceneId = 2, CharacterId = 1 },
-            new SceneCharacter { SceneId = 2, CharacterId = 3 },
-            new SceneCharacter { SceneId = 3, CharacterId = 1 },
-            new SceneCharacter { SceneId = 4, CharacterId = 1 },
-            new SceneCharacter { SceneId = 4, CharacterId = 2 },
-            new SceneCharacter { SceneId = 5, CharacterId = 1 },
-            new SceneCharacter { SceneId = 5, CharacterId = 2 },
-            new SceneCharacter { SceneId = 6, CharacterId = 1 },
-            new SceneCharacter { SceneId = 6, CharacterId = 3 },
-            new SceneCharacter { SceneId = 7, CharacterId = 1 },
-            new SceneCharacter { SceneId = 8, CharacterId = 1 },
-            new SceneCharacter { SceneId = 8, CharacterId = 3 },
-            new SceneCharacter { SceneId = 9, CharacterId = 1 },
-            new SceneCharacter { SceneId = 9, CharacterId = 2 },
-            new SceneCharacter { SceneId = 10, CharacterId = 1 }
+            // Project 101 scenes
+            new SceneCharacter { SceneId = 101, CharacterId = 101 },
+            new SceneCharacter { SceneId = 102, CharacterId = 101 },
+            new SceneCharacter { SceneId = 102, CharacterId = 103 },
+            new SceneCharacter { SceneId = 103, CharacterId = 101 },
+            new SceneCharacter { SceneId = 103, CharacterId = 104 },
+            new SceneCharacter { SceneId = 104, CharacterId = 101 },
+            new SceneCharacter { SceneId = 104, CharacterId = 102 },
+            new SceneCharacter { SceneId = 105, CharacterId = 101 },
+            new SceneCharacter { SceneId = 105, CharacterId = 102 },
+            new SceneCharacter { SceneId = 106, CharacterId = 101 },
+            new SceneCharacter { SceneId = 106, CharacterId = 103 },
+            new SceneCharacter { SceneId = 106, CharacterId = 104 },
+            new SceneCharacter { SceneId = 107, CharacterId = 101 },
+            new SceneCharacter { SceneId = 108, CharacterId = 101 },
+            new SceneCharacter { SceneId = 108, CharacterId = 103 },
+            new SceneCharacter { SceneId = 109, CharacterId = 101 },
+            new SceneCharacter { SceneId = 109, CharacterId = 102 },
+            new SceneCharacter { SceneId = 110, CharacterId = 101 },
+            new SceneCharacter { SceneId = 110, CharacterId = 105 },
+
+            // Project 102 scenes
+            new SceneCharacter { SceneId = 111, CharacterId = 106 },
+            new SceneCharacter { SceneId = 111, CharacterId = 107 },
+            new SceneCharacter { SceneId = 112, CharacterId = 106 },
+            new SceneCharacter { SceneId = 113, CharacterId = 106 },
+            new SceneCharacter { SceneId = 113, CharacterId = 107 },
+            new SceneCharacter { SceneId = 114, CharacterId = 106 },
+
+            // Project 103 scenes
+            new SceneCharacter { SceneId = 115, CharacterId = 108 },
+            new SceneCharacter { SceneId = 116, CharacterId = 108 },
+            new SceneCharacter { SceneId = 117, CharacterId = 108 },
+            new SceneCharacter { SceneId = 118, CharacterId = 108 },
+
+            // Project 104 scenes
+            new SceneCharacter { SceneId = 120, CharacterId = 109 },
+            new SceneCharacter { SceneId = 120, CharacterId = 110 },
+
+            // Project 105 scenes
+            new SceneCharacter { SceneId = 121, CharacterId = 111 },
+            new SceneCharacter { SceneId = 121, CharacterId = 112 }
+        );
+
+        // Configure User unique index
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Username)
+            .IsUnique();
+
+        // Seed Users (writer123 / producer123)
+        modelBuilder.Entity<User>().HasData(
+            new User
+            {
+                Id = 1,
+                Username = "writer",
+                FullName = "Biên Kịch Chính",
+                Role = "SCREENWRITER",
+                PasswordHash = "955e4bf377f0ffb5748805f6e80b2d6a599d1945f7823e5904d9a6c117d74d1a", // writer123
+                CreatedAt = baseDate
+            },
+            new User
+            {
+                Id = 2,
+                Username = "producer",
+                FullName = "Nhà Sản Xuất Trưởng",
+                Role = "PRODUCER",
+                PasswordHash = "3b827df64be8723c06f3630f9a2b535d88f619bcf8e0f11075677d248de30c6a", // producer123
+                CreatedAt = baseDate
+            }
         );
     }
 }
