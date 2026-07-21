@@ -66,6 +66,7 @@ modelBuilder.EntitySet<Act>("Acts");
 modelBuilder.EntitySet<Location>("Locations");
 modelBuilder.EntitySet<Character>("Characters");
 modelBuilder.EntitySet<Scene>("Scenes");
+modelBuilder.EntitySet<Notification>("Notifications");
 var sceneCharacterBuilder = modelBuilder.EntitySet<SceneCharacter>("SceneCharacters");
 sceneCharacterBuilder.EntityType.HasKey(sc => sc.SceneId);
 sceneCharacterBuilder.EntityType.HasKey(sc => sc.CharacterId);

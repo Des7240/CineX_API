@@ -49,10 +49,67 @@ public class ScenesController : ODataController
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
         
-        var scene = await _context.Scenes.FindAsync(key);
+        var scene = await _context.Scenes
+            .Include(s => s.SceneCharacters)
+            .FirstOrDefaultAsync(s => s.Id == key);
+            
         if (scene == null || scene.IsDeleted) return NotFound();
         
-        delta.Patch(scene);
+        // Manually patch properties except SceneCharacters to avoid EF Core tracking conflicts
+        foreach (var propName in delta.GetChangedPropertyNames())
+        {
+            if (propName != nameof(Scene.SceneCharacters))
+            {
+                if (delta.TryGetPropertyValue(propName, out var val))
+                {
+                    var propertyInfo = typeof(Scene).GetProperty(propName);
+                    if (propertyInfo != null && propertyInfo.CanWrite)
+                    {
+                        propertyInfo.SetValue(scene, val);
+                    }
+                }
+            }
+        }
+
+        if (delta.GetChangedPropertyNames().Contains(nameof(Scene.SceneCharacters)))
+        {
+            var existing = _context.SceneCharacters.Where(sc => sc.SceneId == key).ToList();
+            _context.SceneCharacters.RemoveRange(existing);
+
+            if (delta.TryGetPropertyValue(nameof(Scene.SceneCharacters), out var val) && val != null)
+            {
+                if (val is System.Collections.IEnumerable enumerable)
+                {
+                    foreach (var item in enumerable)
+                    {
+                        int charId = 0;
+                        if (item is SceneCharacter sc)
+                        {
+                            charId = sc.CharacterId;
+                        }
+                        else
+                        {
+                            var prop = item.GetType().GetProperty("CharacterId");
+                            if (prop != null)
+                            {
+                                var valObj = prop.GetValue(item);
+                                if (valObj is int idVal) charId = idVal;
+                            }
+                        }
+
+                        if (charId > 0)
+                        {
+                            _context.SceneCharacters.Add(new SceneCharacter
+                            {
+                                SceneId = key,
+                                CharacterId = charId
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
         await _context.SaveChangesAsync();
         
         return Updated(scene);

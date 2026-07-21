@@ -16,6 +16,7 @@ public class CineXDbContext : DbContext
     public DbSet<Scene> Scenes { get; set; }
     public DbSet<SceneCharacter> SceneCharacters { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +35,7 @@ public class CineXDbContext : DbContext
             .HasOne(sc => sc.Character)
             .WithMany(c => c.SceneCharacters)
             .HasForeignKey(sc => sc.CharacterId);
+
         // Thiết lập OnDelete Cascade cho Act khi Project bị xoá
         modelBuilder.Entity<Act>()
             .HasOne(a => a.Project)
@@ -73,7 +75,7 @@ public class CineXDbContext : DbContext
                 Director = "Nguyễn A",
                 StartDate = new DateTime(2024, 1, 15, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 6, 30, 0, 0, 0, DateTimeKind.Local),
-                PosterUrl = "https://via.placeholder.com/300x450/FF4D00/FFFFFF?text=Project+1",
+                PosterUrl = "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800",
                 Progress = 0.65, Status = "SHOOTING", CrewCount = 45,
                 CreatedAt = new DateTime(2024, 1, 15, 0, 0, 0, DateTimeKind.Local)
             },
@@ -84,7 +86,7 @@ public class CineXDbContext : DbContext
                 Director = "Trần B",
                 StartDate = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 8, 15, 0, 0, 0, DateTimeKind.Local),
-                PosterUrl = "https://via.placeholder.com/300x450/4C6EF5/FFFFFF?text=Project+2",
+                PosterUrl = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800",
                 Progress = 0.40, Status = "SHOOTING", CrewCount = 38,
                 CreatedAt = new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Local)
             },
@@ -95,7 +97,7 @@ public class CineXDbContext : DbContext
                 Director = "Lê C",
                 StartDate = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2024, 7, 20, 0, 0, 0, DateTimeKind.Local),
-                PosterUrl = "https://via.placeholder.com/300x450/51CF66/FFFFFF?text=Project+3",
+                PosterUrl = "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800",
                 Progress = 0.85, Status = "POST_PRODUCTION", CrewCount = 32,
                 CreatedAt = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Local)
             },
@@ -106,7 +108,7 @@ public class CineXDbContext : DbContext
                 Director = "Phạm D",
                 StartDate = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Local),
-                PosterUrl = "https://via.placeholder.com/300x450/FFC9C9/000000?text=Project+4",
+                PosterUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
                 Progress = 0.0, Status = "PLANNING", CrewCount = 50,
                 CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Local)
             },
@@ -117,9 +119,42 @@ public class CineXDbContext : DbContext
                 Director = "Hoàng E",
                 StartDate = new DateTime(2025, 6, 20, 0, 0, 0, DateTimeKind.Local),
                 EndDate = new DateTime(2025, 11, 25, 0, 0, 0, DateTimeKind.Local),
-                PosterUrl = "https://via.placeholder.com/300x450/12B886/FFFFFF?text=Project+5",
+                PosterUrl = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",
                 Progress = 1.0, Status = "COMPLETED", CrewCount = 20,
                 CreatedAt = new DateTime(2025, 6, 20, 0, 0, 0, DateTimeKind.Local)
+            },
+            new Project
+            {
+                Id = 106, Title = "Hào Quang Rực Rỡ", Genre = "Âm nhạc / Lịch sử",
+                Description = "Dự án điện ảnh hoàn thiện tái hiện hành trình vinh quang của thế hệ nghệ sĩ thập niên 90.",
+                Director = "Phạm Hoàng Anh",
+                StartDate = new DateTime(2025, 1, 15, 0, 0, 0, DateTimeKind.Local),
+                EndDate = new DateTime(2025, 6, 30, 0, 0, 0, DateTimeKind.Local),
+                PosterUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800",
+                Progress = 1.0, Status = "COMPLETED", CrewCount = 65,
+                CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Local)
+            },
+            new Project
+            {
+                Id = 107, Title = "Vệt Sáng Đêm Thu", Genre = "Lãng mạn / Tâm lý",
+                Description = "Ký ức về tình yêu đầu đời giữa thành phố sương mù Đà Lạt.",
+                Director = "Vũ Hà",
+                StartDate = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Local),
+                EndDate = new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Local),
+                PosterUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800",
+                Progress = 0.45, Status = "SHOOTING", CrewCount = 38,
+                CreatedAt = new DateTime(2026, 4, 20, 0, 0, 0, DateTimeKind.Local)
+            },
+            new Project
+            {
+                Id = 108, Title = "Ký Ức Thời Gian", Genre = "Viễn tưởng / Tình cảm",
+                Description = "Hành trình xuyên không trở lại thập niên 90 để sửa chữa sai lầm tuổi trẻ.",
+                Director = "Nguyễn Vũ",
+                StartDate = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Local),
+                EndDate = new DateTime(2026, 8, 30, 0, 0, 0, DateTimeKind.Local),
+                PosterUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
+                Progress = 0.85, Status = "POST_PRODUCTION", CrewCount = 50,
+                CreatedAt = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Local)
             }
         );
 
@@ -147,7 +182,19 @@ public class CineXDbContext : DbContext
             
             // Acts cho Project 105 (Chuyến Xe Cuối Cùng)
             new Act { Id = 113, ProjectId = 105, SequenceOrder = 1, Title = "Hồi I - Lên xe", Summary = "Hành khách lên xe trong đêm bão", Status = "DONE" },
-            new Act { Id = 114, ProjectId = 105, SequenceOrder = 2, Title = "Hồi II - Sự thật", Summary = "Những bí mật dần bị lột trần", Status = "DONE" }
+            new Act { Id = 114, ProjectId = 105, SequenceOrder = 2, Title = "Hồi II - Sự thật", Summary = "Những bí mật dần bị lột trần", Status = "DONE" },
+
+            // Acts cho Project 106 (Hào Quang Rực Rỡ - COMPLETED)
+            new Act { Id = 115, ProjectId = 106, SequenceOrder = 1, Title = "Hồi I - Bước Chân Đầu Tiên", Summary = "Sáng tác bản hit đầu tay tại phòng thu", Status = "DONE" },
+            new Act { Id = 116, ProjectId = 106, SequenceOrder = 2, Title = "Hồi II - Áp Lực Hào Quang", Summary = "Đỉnh cao sự nghiệp và xung đột nghệ thuật", Status = "DONE" },
+            new Act { Id = 117, ProjectId = 106, SequenceOrder = 3, Title = "Hồi III - Đêm Nhạc Để Đời", Summary = "Concert bùng nổ tại Nhà Hát Lớn", Status = "DONE" },
+
+            // Acts cho Project 107 (Vệt Sáng Đêm Thu)
+            new Act { Id = 118, ProjectId = 107, SequenceOrder = 1, Title = "Hồi I - Bức Tranh Dở Dang", Summary = "Nét cọ đầu tiên giữa đồi mây Đà Lạt", Status = "IN_PROGRESS" },
+
+            // Acts cho Project 108 (Ký Ức Thời Gian)
+            new Act { Id = 119, ProjectId = 108, SequenceOrder = 1, Title = "Hồi I - Cỗ Máy Thời Gian", Summary = "Thử nghiệm thiết bị xuyên không", Status = "DONE" },
+            new Act { Id = 120, ProjectId = 108, SequenceOrder = 2, Title = "Hồi II - Trở Về Quá Khứ", Summary = "Hành trình năm 1995", Status = "DONE" }
         );
 
         modelBuilder.Entity<Character>().HasData(
@@ -171,26 +218,48 @@ public class CineXDbContext : DbContext
             
             // Project 105 Characters
             new Character { Id = 111, ProjectId = 105, Name = "Bác Tài", Role = "MAIN",    Description = "Tài xế trung niên ít nói đầy suy tư",           CastingStatus = "APPROVED" },
-            new Character { Id = 112, ProjectId = 105, Name = "Khách Lạ", Role = "SUPPORT", Description = "Vị khách bí ẩn lên xe giữa đêm mưa",          CastingStatus = "APPROVED" }
+            new Character { Id = 112, ProjectId = 105, Name = "Khách Lạ", Role = "SUPPORT", Description = "Vị khách bí ẩn lên xe giữa đêm mưa",          CastingStatus = "APPROVED" },
+
+            // Project 106 Characters
+            new Character { Id = 113, ProjectId = 106, Name = "Bảo Ngọc", Role = "MAIN", Description = "Ngôi sao âm nhạc thập niên 90 với giọng hát thiên bẩm", CastingStatus = "APPROVED" },
+            new Character { Id = 114, ProjectId = 106, Name = "Đăng Khoa", Role = "MAIN", Description = "Nhạc sĩ thiên tài đứng đằng sau hàng loạt bản nhạc trữ tình", CastingStatus = "APPROVED" },
+            new Character { Id = 115, ProjectId = 106, Name = "Quang Huy", Role = "SUPPORT", Description = "Nhà sản xuất âm nhạc quyền lực", CastingStatus = "APPROVED" },
+
+            // Project 107 Characters
+            new Character { Id = 116, ProjectId = 107, Name = "Hoàng", Role = "MAIN", Description = "Họa sĩ tài hoa tìm kiếm cảm hứng sáng tác", CastingStatus = "APPROVED" },
+
+            // Project 108 Characters
+            new Character { Id = 117, ProjectId = 108, Name = "Giáo sư Trí", Role = "MAIN", Description = "Nhà vật lý phát minh cỗ máy thời gian", CastingStatus = "APPROVED" },
+            new Character { Id = 118, ProjectId = 108, Name = "Linh 90s", Role = "MAIN", Description = "Cô gái dịu dàng năm 1995", CastingStatus = "APPROVED" }
         );
 
         modelBuilder.Entity<Location>().HasData(
             // Project 101 Locations
-            new Location { Id = 101, ProjectId = 101, Name = "Nhà Hát Lớn",       Setting = "INT", Time = "NIGHT", Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround" },
-            new Location { Id = 102, ProjectId = 101, Name = "Phố Cũ Hàng Nón",  Setting = "EXT", Time = "DAY",   Notes = "Quay vào buổi sáng, tránh đám đông" },
+            new Location { Id = 101, ProjectId = 101, Name = "Nhà Hát Lớn", Setting = "INT", Time = "NIGHT", Notes = "Cần đèn chiếu sáng chuyên nghiệp, có âm thanh surround" },
+            new Location { Id = 102, ProjectId = 101, Name = "Phố Cũ Hàng Nón", Setting = "EXT", Time = "DAY", Notes = "Quay vào buổi sáng, tránh đám đông" },
             new Location { Id = 103, ProjectId = 101, Name = "Nhà Máy Khai Thác", Setting = "INT", Time = "NIGHT", Notes = "Cấu trúc bê tông bị phá hủy, yêu cầu an toàn cao" },
             
             // Project 102 Locations
-            new Location { Id = 104, ProjectId = 102, Name = "Quán Cà Phê Vỉa Hè",Setting = "EXT", Time = "DAY",  Notes = "Bàn ghế gỗ cũ, không quá sáng" },
+            new Location { Id = 104, ProjectId = 102, Name = "Quán Cà Phê Vỉa Hè", Setting = "EXT", Time = "DAY", Notes = "Bàn ghế gỗ cũ, không quá sáng" },
             
             // Project 103 Locations
-            new Location { Id = 105, ProjectId = 103, Name = "Trường Đại Học",    Setting = "INT", Time = "DAY",   Notes = "Hội trường rộng, kiến trúc cổ" },
+            new Location { Id = 105, ProjectId = 103, Name = "Trường Đại Học", Setting = "INT", Time = "DAY", Notes = "Hội trường rộng, kiến trúc cổ" },
             
             // Project 104 Locations
-            new Location { Id = 106, ProjectId = 104, Name = "Biệt Thự Bỏ Hoang",  Setting = "EXT", Time = "NIGHT", Notes = "Không khí rùng rợn, chuẩn bị thiết bị chống nước" },
+            new Location { Id = 106, ProjectId = 104, Name = "Biệt Thự Bỏ Hoang", Setting = "EXT", Time = "NIGHT", Notes = "Không khí rùng rợn, chuẩn bị thiết bị chống nước" },
             
             // Project 105 Locations
-            new Location { Id = 107, ProjectId = 105, Name = "Trạm Dừng Chân",     Setting = "INT", Time = "NIGHT", Notes = "Không gian ấm cúng tương phản với giông bão bên ngoài" }
+            new Location { Id = 107, ProjectId = 105, Name = "Trạm Dừng Chân", Setting = "INT", Time = "NIGHT", Notes = "Không gian ấm cúng tương phản với giông bão bên ngoài" },
+
+            // Project 106 Locations
+            new Location { Id = 108, ProjectId = 106, Name = "Sân Sân Sân Khấu Nhà Hát", Setting = "INT", Time = "NIGHT", Notes = "Sân khấu tráng lệ ánh đèn chùm" },
+            new Location { Id = 109, ProjectId = 106, Name = "Phòng Thu Băng Cối", Setting = "INT", Time = "DAY", Notes = "Cách âm cổ điển thập niên 90" },
+
+            // Project 107 Locations
+            new Location { Id = 110, ProjectId = 107, Name = "Xưởng Vẽ Đồi Cầu Đất", Setting = "INT", Time = "DAY", Notes = "Nhà gỗ nhìn ra thung lũng mây" },
+
+            // Project 108 Locations
+            new Location { Id = 111, ProjectId = 108, Name = "Phòng Thí Nghiệm Gia Tốc", Setting = "INT", Time = "NIGHT", Notes = "Cỗ máy thời gian trung tâm" }
         );
 
         modelBuilder.Entity<Scene>().HasData(
@@ -223,7 +292,19 @@ public class CineXDbContext : DbContext
             new Scene { Id = 120, ActId = 111, LocationId = 106, SceneNumber = "1", Title = "Tập hợp lực lượng",      Setting = "EXT", Time = "NIGHT", Status = "TODO",        Summary = "Sơn và Dung lên kế hoạch tác chiến tại ngoại ô" },
 
             // ── Project 105 – Chuyến Xe Cuối Cùng ──────────────────────────────
-            new Scene { Id = 121, ActId = 113, LocationId = 107, SceneNumber = "1", Title = "Đón khách",              Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Bác Tài đón Khách Lạ lên xe giữa mưa to" }
+            new Scene { Id = 121, ActId = 113, LocationId = 107, SceneNumber = "1", Title = "Đón khách",              Setting = "INT", Time = "NIGHT", Status = "DONE",        Summary = "Bác Tài đón Khách Lạ lên xe giữa mưa to" },
+
+            // ── Project 106 – Hào Quang Rực Rỡ (COMPLETED) ─────────────────────
+            new Scene { Id = 122, ActId = 115, LocationId = 109, SceneNumber = "1", Title = "Bản demo đầu tiên", Setting = "INT", Time = "DAY", Status = "DONE", Summary = "Bảo Ngọc thu âm bản hit dưới sự hướng dẫn của Đăng Khoa" },
+            new Scene { Id = 123, ActId = 116, LocationId = 109, SceneNumber = "2", Title = "Xung đột nghệ thuật", Setting = "INT", Time = "DAY", Status = "DONE", Summary = "Bất đồng phong cách sáng tác giữa Đăng Khoa và Quang Huy" },
+            new Scene { Id = 124, ActId = 117, LocationId = 108, SceneNumber = "3", Title = "Concert bùng nổ", Setting = "INT", Time = "NIGHT", Status = "DONE", Summary = "Đêm trình diễn thăng hoa tại Nhà Hát Lớn" },
+
+            // ── Project 107 – Vệt Sáng Đêm Thu ─────────────────────────────────
+            new Scene { Id = 125, ActId = 118, LocationId = 110, SceneNumber = "1", Title = "Nét vẽ đầu tiên", Setting = "INT", Time = "DAY", Status = "IN_PROGRESS", Summary = "Hoàng vẽ bức họa mùa thu ngập tràn ánh nắng" },
+
+            // ── Project 108 – Ký Ức Thời Gian ─────────────────────────────────
+            new Scene { Id = 126, ActId = 119, LocationId = 111, SceneNumber = "1", Title = "Kích hoạt cổng thời gian", Setting = "INT", Time = "NIGHT", Status = "DONE", Summary = "Trí kích hoạt năng lượng từ trường" },
+            new Scene { Id = 127, ActId = 120, LocationId = 111, SceneNumber = "2", Title = "Gặp lại Linh năm 1995", Setting = "INT", Time = "DAY", Status = "DONE", Summary = "Chuyến đi thành công trở về quá khứ" }
         );
 
         // Seed SceneCharacters (liên kết Scene - Character)
@@ -269,7 +350,24 @@ public class CineXDbContext : DbContext
 
             // Project 105 scenes
             new SceneCharacter { SceneId = 121, CharacterId = 111 },
-            new SceneCharacter { SceneId = 121, CharacterId = 112 }
+            new SceneCharacter { SceneId = 121, CharacterId = 112 },
+
+            // Project 106 scenes
+            new SceneCharacter { SceneId = 122, CharacterId = 113 },
+            new SceneCharacter { SceneId = 122, CharacterId = 114 },
+            new SceneCharacter { SceneId = 123, CharacterId = 113 },
+            new SceneCharacter { SceneId = 123, CharacterId = 115 },
+            new SceneCharacter { SceneId = 124, CharacterId = 113 },
+            new SceneCharacter { SceneId = 124, CharacterId = 114 },
+            new SceneCharacter { SceneId = 124, CharacterId = 115 },
+
+            // Project 107 scenes
+            new SceneCharacter { SceneId = 125, CharacterId = 116 },
+
+            // Project 108 scenes
+            new SceneCharacter { SceneId = 126, CharacterId = 117 },
+            new SceneCharacter { SceneId = 127, CharacterId = 117 },
+            new SceneCharacter { SceneId = 127, CharacterId = 118 }
         );
 
         // Configure User unique index
