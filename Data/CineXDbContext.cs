@@ -63,6 +63,24 @@ public class CineXDbContext : DbContext
             .WithMany(a => a.Scenes)
             .HasForeignKey(s => s.ActId)
             .OnDelete(DeleteBehavior.Cascade);
+        // Database-level guards close the race-condition gap left by client checks.
+        modelBuilder.Entity<Project>()
+            .HasIndex(p => p.Title)
+            .IsUnique();
+        modelBuilder.Entity<Act>()
+            .HasIndex(a => new { a.ProjectId, a.SequenceOrder })
+            .IsUnique();
+        modelBuilder.Entity<Scene>()
+            .HasIndex(s => new { s.ActId, s.SceneNumber })
+            .IsUnique();
+        modelBuilder.Entity<Scene>().ToTable(table => table.HasCheckConstraint(
+            "CK_Scenes_SceneNumber_Format", "\"SceneNumber\" ~ '^[0-9]{1,4}[A-Z]?$'"));
+        modelBuilder.Entity<Character>()
+            .HasIndex(c => new { c.ProjectId, c.Name })
+            .IsUnique();
+        modelBuilder.Entity<Location>()
+            .HasIndex(l => new { l.ProjectId, l.Name, l.Setting, l.Time })
+            .IsUnique();
 
         // Seed Data
         var baseDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Local);

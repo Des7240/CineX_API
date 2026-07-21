@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 
+using Microsoft.EntityFrameworkCore;
+using CineX_API.Validation;
 using Microsoft.AspNetCore.Authorization;
 
 namespace CineX_API.Controllers;
@@ -37,9 +39,20 @@ public class ActsController : ODataController
     public async Task<IActionResult> Post([FromBody] Act act)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
+        act.Title = DomainValidation.Normalize(act.Title) ?? string.Empty;
         
+        act.Summary = DomainValidation.Normalize(act.Summary);
+        act.Status = (DomainValidation.Normalize(act.Status) ?? "WAITING").ToUpperInvariant();
+        if (!await _context.Projects.AnyAsync(p => p.Id == act.ProjectId))
+            return BadRequest(new { message = "ProjectId không tồn tại." });
+        act.SequenceOrder = (await _context.Acts.Where(a => a.ProjectId == act.ProjectId).Select(a => (int?)a.SequenceOrder).MaxAsync() ?? 0) + 1;
+        var errors = DomainValidation.Act(act);
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu hồi không hợp lệ.", errors });
+        if (await _context.Acts.AnyAsync(a => a.ProjectId == act.ProjectId && !a.IsDeleted && a.Title.ToLower() == act.Title.ToLower()))
+            return Conflict(new { message = "Tên hồi đã tồn tại trong dự án." });
         _context.Acts.Add(act);
-        await _context.SaveChangesAsync();
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Thứ tự hồi đã tồn tại, vui lòng thử lại." }); }
         
         return Created(act);
     }
@@ -51,9 +64,19 @@ public class ActsController : ODataController
         var act = await _context.Acts.FindAsync(key);
         if (act == null || act.IsDeleted) return NotFound();
         
+        var projectId = act.ProjectId;
         delta.Patch(act);
+        if (act.ProjectId != projectId)
+            return BadRequest(new { message = "Không được chuyển hồi sang dự án khác." });
+        act.ProjectId = projectId;
+        act.Title = DomainValidation.Normalize(act.Title) ?? string.Empty;
+        act.Summary = DomainValidation.Normalize(act.Summary);
+        act.Status = (DomainValidation.Normalize(act.Status) ?? "WAITING").ToUpperInvariant();
+        var errors = DomainValidation.Act(act);
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu hồi không hợp lệ.", errors });
+        if (await _context.Acts.AnyAsync(a => a.Id != key && a.ProjectId == projectId && !a.IsDeleted && a.Title.ToLower() == act.Title.ToLower()))
+            return Conflict(new { message = "Tên hồi đã tồn tại trong dự án." });
         await _context.SaveChangesAsync();
-        
         return Updated(act);
     }
 

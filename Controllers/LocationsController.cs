@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.OData.Deltas;
 using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
+using CineX_API.Validation;
 using Microsoft.AspNetCore.Authorization;
 
 namespace CineX_API.Controllers;
@@ -37,10 +38,17 @@ public class LocationsController : ODataController
     public async Task<IActionResult> Post([FromBody] Location location)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
-        
+        location.Name = DomainValidation.Normalize(location.Name) ?? string.Empty;
+        location.Notes = DomainValidation.Normalize(location.Notes);
+        location.Setting = (DomainValidation.Normalize(location.Setting) ?? "INT").ToUpperInvariant();
+        location.Time = (DomainValidation.Normalize(location.Time) ?? "DAY").ToUpperInvariant();
+        var errors = DomainValidation.Location(location);
+        if (!await _context.Projects.AnyAsync(p => p.Id == location.ProjectId)) errors.Add("ProjectId không tồn tại.");
+        if (await _context.Locations.AnyAsync(l => l.ProjectId == location.ProjectId && l.Name.ToLower() == location.Name.ToLower() && l.Setting == location.Setting && l.Time == location.Time)) errors.Add("Bối cảnh đã tồn tại trong dự án.");
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu bối cảnh không hợp lệ.", errors });
         _context.Locations.Add(location);
-        await _context.SaveChangesAsync();
-        
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Bối cảnh đã tồn tại, vui lòng thử lại." }); }
         return Created(location);
     }
 
@@ -51,7 +59,19 @@ public class LocationsController : ODataController
         var location = await _context.Locations.FindAsync(key);
         if (location == null) return NotFound();
         
+        var projectId = location.ProjectId;
         delta.Patch(location);
+        if (location.ProjectId != projectId)
+            return BadRequest(new { message = "Không được chuyển bối cảnh sang dự án khác." });
+        location.ProjectId = projectId;
+        location.Name = DomainValidation.Normalize(location.Name) ?? string.Empty;
+        location.Notes = DomainValidation.Normalize(location.Notes);
+        location.Setting = (DomainValidation.Normalize(location.Setting) ?? "INT").ToUpperInvariant();
+        location.Time = (DomainValidation.Normalize(location.Time) ?? "DAY").ToUpperInvariant();
+        var errors = DomainValidation.Location(location);
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu bối cảnh không hợp lệ.", errors });
+        if (await _context.Locations.AnyAsync(l => l.Id != key && l.ProjectId == projectId && l.Name.ToLower() == location.Name.ToLower() && l.Setting == location.Setting && l.Time == location.Time))
+            return Conflict(new { message = "Bối cảnh đã tồn tại trong dự án." });
         await _context.SaveChangesAsync();
         
         return Updated(location);
