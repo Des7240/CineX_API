@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Microsoft.EntityFrameworkCore;
+using CineX_API.Validation;
 
 using Microsoft.AspNetCore.Authorization;
 
@@ -38,10 +39,21 @@ public class ScenesController : ODataController
     public async Task<IActionResult> Post([FromBody] Scene scene)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
-        
+        scene.SceneNumber = DomainValidation.Normalize(scene.SceneNumber)?.ToUpperInvariant();
+        scene.Title = DomainValidation.Normalize(scene.Title) ?? string.Empty;
+        scene.Summary = DomainValidation.Normalize(scene.Summary);
+        scene.Setting = (DomainValidation.Normalize(scene.Setting) ?? "INT").ToUpperInvariant();
+        scene.Time = (DomainValidation.Normalize(scene.Time) ?? "DAY").ToUpperInvariant();
+        scene.Status = (DomainValidation.Normalize(scene.Status) ?? "TODO").ToUpperInvariant();
+        var errors = DomainValidation.Scene(scene);
+        errors.AddRange(await ValidateScopeAsync(scene, scene.SceneCharacters?.Select(sc => sc.CharacterId)));
+        if (await _context.Scenes.AnyAsync(s => s.ActId == scene.ActId && !s.IsDeleted && s.SceneNumber == scene.SceneNumber))
+            errors.Add("Số cảnh đã tồn tại trong hồi.");
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu cảnh không hợp lệ.", errors });
         _context.Scenes.Add(scene);
-        await _context.SaveChangesAsync();
-        
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Số cảnh đã tồn tại, vui lòng tải lại và thử lại." }); }
+
         return Created(scene);
     }
 
@@ -54,6 +66,7 @@ public class ScenesController : ODataController
             .FirstOrDefaultAsync(s => s.Id == key);
             
         if (scene == null || scene.IsDeleted) return NotFound();
+        var originalActId = scene.ActId;
         
         // Manually patch properties except SceneCharacters to avoid EF Core tracking conflicts
         foreach (var propName in delta.GetChangedPropertyNames())
@@ -70,6 +83,23 @@ public class ScenesController : ODataController
                 }
             }
         }
+        if (scene.ActId != originalActId)
+            return BadRequest(new { message = "Không được chuyển cảnh sang hồi khác." });
+        scene.ActId = originalActId;
+        scene.SceneNumber = DomainValidation.Normalize(scene.SceneNumber)?.ToUpperInvariant();
+        scene.Title = DomainValidation.Normalize(scene.Title) ?? string.Empty;
+        scene.Summary = DomainValidation.Normalize(scene.Summary);
+        scene.Setting = (DomainValidation.Normalize(scene.Setting) ?? "INT").ToUpperInvariant();
+        scene.Time = (DomainValidation.Normalize(scene.Time) ?? "DAY").ToUpperInvariant();
+        scene.Status = (DomainValidation.Normalize(scene.Status) ?? "TODO").ToUpperInvariant();
+        var requestedCharacterIds = scene.SceneCharacters?.Select(sc => sc.CharacterId) ?? Enumerable.Empty<int>();
+        if (delta.TryGetPropertyValue(nameof(Scene.SceneCharacters), out var requestedCharacters) && requestedCharacters is System.Collections.IEnumerable requestedEnumerable)
+            requestedCharacterIds = ExtractCharacterIds(requestedEnumerable);
+        var errors = DomainValidation.Scene(scene);
+        errors.AddRange(await ValidateScopeAsync(scene, requestedCharacterIds));
+        if (await _context.Scenes.AnyAsync(s => s.Id != key && s.ActId == scene.ActId && !s.IsDeleted && s.SceneNumber == scene.SceneNumber))
+            errors.Add("Số cảnh đã tồn tại trong hồi.");
+        if (errors.Count > 0) return BadRequest(new { message = "Dữ liệu cảnh không hợp lệ.", errors });
 
         if (delta.GetChangedPropertyNames().Contains(nameof(Scene.SceneCharacters)))
         {
@@ -110,7 +140,8 @@ public class ScenesController : ODataController
             }
         }
 
-        await _context.SaveChangesAsync();
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Số cảnh hoặc nhân vật liên kết bị trùng, vui lòng thử lại." }); }
         
         return Updated(scene);
     }
@@ -148,5 +179,47 @@ public class ScenesController : ODataController
             .Where(s => s.Act!.ProjectId == projectId && s.IsDeleted)
             .ToList();
         return Ok(deletedScenes);
+    }
+    private async Task<List<string>> ValidateScopeAsync(Scene scene, IEnumerable<int>? characterIds)
+    {
+        var errors = new List<string>();
+        var act = await _context.Acts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == scene.ActId && !a.IsDeleted);
+        if (act is null)
+        {
+            errors.Add("ActId không tồn tại hoặc đã bị xóa.");
+            return errors;
+        }
+
+        if (scene.LocationId is int locationId)
+        {
+            var location = await _context.Locations.AsNoTracking().FirstOrDefaultAsync(l => l.Id == locationId);
+            if (location is null || location.ProjectId != act.ProjectId)
+                errors.Add("Bối cảnh không tồn tại hoặc không thuộc cùng dự án với hồi.");
+        }
+
+        var ids = (characterIds ?? Enumerable.Empty<int>()).Where(id => id > 0).Distinct().ToList();
+        if (ids.Count > 0)
+        {
+            var validCount = await _context.Characters.CountAsync(c => c.ProjectId == act.ProjectId && ids.Contains(c.Id));
+            if (validCount != ids.Count)
+                errors.Add("Có nhân vật không tồn tại hoặc không thuộc cùng dự án với hồi.");
+        }
+        return errors;
+    }
+
+    private static List<int> ExtractCharacterIds(System.Collections.IEnumerable items)
+    {
+        var ids = new List<int>();
+        foreach (var item in items)
+        {
+            if (item is SceneCharacter sceneCharacter && sceneCharacter.CharacterId > 0)
+            {
+                ids.Add(sceneCharacter.CharacterId);
+                continue;
+            }
+            var property = item?.GetType().GetProperty("CharacterId");
+            if (property?.GetValue(item) is int id && id > 0) ids.Add(id);
+        }
+        return ids.Distinct().ToList();
     }
 }

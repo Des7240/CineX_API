@@ -24,7 +24,7 @@ public class Scene
     // INT / EXT
     public string? Setting { get; set; }
 
-    // DAY / NIGHT / DUSK / RAIN
+    // DAY / NIGHT
     public string? Time { get; set; }
 
     // TODO / IN_PROGRESS / DONE

@@ -5,6 +5,7 @@ using System.Text;
 using CineX_API.Data;
 using CineX_API.Models;
 using Microsoft.AspNetCore.Mvc;
+using CineX_API.Validation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -28,12 +29,15 @@ public class AuthController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+        dto.Username = DomainValidation.Normalize(dto.Username)?.ToLowerInvariant() ?? string.Empty;
+        dto.FullName = DomainValidation.Normalize(dto.FullName) ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(dto.Password)) return BadRequest(new { Message = "Mật khẩu không được để trống." });
 
         var existingUser = await _context.Users.AnyAsync(u => u.Username == dto.Username);
         if (existingUser)
             return BadRequest(new { Message = "Tên đăng nhập đã tồn tại" });
 
-        var roleUpper = dto.Role.ToUpper();
+        var roleUpper = dto.Role.Trim().ToUpperInvariant();
         if (roleUpper != "SCREENWRITER" && roleUpper != "PRODUCER")
             return BadRequest(new { Message = "Vai trò không hợp lệ" });
 
@@ -57,6 +61,7 @@ public class AuthController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+        dto.Username = DomainValidation.Normalize(dto.Username)?.ToLowerInvariant() ?? string.Empty;
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == dto.Username);
         if (user == null)

@@ -52,7 +52,8 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "SequenceOrder")
+                        .IsUnique();
 
                     b.ToTable("Acts");
 
@@ -291,7 +292,8 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "Name")
+                        .IsUnique();
 
                     b.ToTable("Characters");
 
@@ -486,7 +488,8 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("ProjectId", "Name", "Setting", "Time")
+                        .IsUnique();
 
                     b.ToTable("Locations");
 
@@ -684,6 +687,9 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Title")
+                        .IsUnique();
+
                     b.ToTable("Projects");
 
                     b.HasData(
@@ -847,11 +853,15 @@ namespace CineX_API.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ActId");
-
                     b.HasIndex("LocationId");
 
-                    b.ToTable("Scenes");
+                    b.HasIndex("ActId", "SceneNumber")
+                        .IsUnique();
+
+                    b.ToTable("Scenes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Scenes_SceneNumber_Format", "\"SceneNumber\" ~ '^[0-9]{1,4}[A-Z]?$'");
+                        });
 
                     b.HasData(
                         new

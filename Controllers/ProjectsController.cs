@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
 using Microsoft.EntityFrameworkCore;
+using CineX_API.Validation;
 
 using Microsoft.AspNetCore.Authorization;
 
@@ -38,9 +39,19 @@ public class ProjectsController : ODataController
     public async Task<IActionResult> Post([FromBody] Project project)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
+        project.Title = DomainValidation.Normalize(project.Title) ?? string.Empty;
+        project.Director = DomainValidation.Normalize(project.Director);
+        project.Description = DomainValidation.Normalize(project.Description);
+        project.Genre = DomainValidation.Normalize(project.Genre);
+        project.Status = (DomainValidation.Normalize(project.Status) ?? "PLANNING").ToUpperInvariant();
+        var validationErrors = DomainValidation.Project(project);
+        if (validationErrors.Count > 0) return BadRequest(new { message = "Dữ liệu dự án không hợp lệ.", errors = validationErrors });
+        if (await _context.Projects.AnyAsync(p => p.Title.ToLower() == project.Title.ToLower()))
+            return Conflict(new { message = "Tên dự án đã tồn tại." });
         
         _context.Projects.Add(project);
-        await _context.SaveChangesAsync();
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Tên dự án đã tồn tại, vui lòng thử lại." }); }
         
         return Created(project);
     }
@@ -52,8 +63,21 @@ public class ProjectsController : ODataController
         var project = await _context.Projects.FindAsync(key);
         if (project == null) return NotFound();
         
+        var createdAt = project.CreatedAt;
         delta.Patch(project);
-        await _context.SaveChangesAsync();
+        project.Id = key;
+        project.CreatedAt = createdAt;
+        project.Title = DomainValidation.Normalize(project.Title) ?? string.Empty;
+        project.Director = DomainValidation.Normalize(project.Director);
+        project.Description = DomainValidation.Normalize(project.Description);
+        project.Genre = DomainValidation.Normalize(project.Genre);
+        project.Status = (DomainValidation.Normalize(project.Status) ?? "PLANNING").ToUpperInvariant();
+        var validationErrors = DomainValidation.Project(project);
+        if (validationErrors.Count > 0) return BadRequest(new { message = "Dữ liệu dự án không hợp lệ.", errors = validationErrors });
+        if (await _context.Projects.AnyAsync(p => p.Id != key && p.Title.ToLower() == project.Title.ToLower()))
+            return Conflict(new { message = "Tên dự án đã tồn tại." });
+        try { await _context.SaveChangesAsync(); }
+        catch (DbUpdateException) { return Conflict(new { message = "Tên dự án đã tồn tại, vui lòng thử lại." }); }
         
         return Updated(project);
     }
