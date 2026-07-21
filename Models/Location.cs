@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace CineX_API.Models;
 
 /// <summary>
-/// Bối cảnh quay phim
+/// Bối cảnh quay phim (F2.2: Tên địa điểm, Setting INT/EXT, Time DAY/NIGHT, Địa chỉ, Ghi chú)
 /// </summary>
 public class Location
 {
@@ -13,13 +13,11 @@ public class Location
     [Required]
     public string Name { get; set; } = string.Empty;
 
-    // INT / EXT
+    // INT (Trong nhà) / EXT (Ngoài trời)
     public string? Setting { get; set; }
 
-    // DAY / NIGHT
+    // DAY (Ban ngày) / NIGHT (Ban đêm)
     public string? Time { get; set; }
-
-    public string? Address { get; set; }
 
     public string? Notes { get; set; }
 

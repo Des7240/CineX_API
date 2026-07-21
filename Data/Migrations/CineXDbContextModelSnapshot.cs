@@ -196,6 +196,66 @@ namespace CineX_API.Data.Migrations
                             Status = "DONE",
                             Summary = "Những bí mật dần bị lột trần",
                             Title = "Hồi II - Sự thật"
+                        },
+                        new
+                        {
+                            Id = 115,
+                            IsDeleted = false,
+                            ProjectId = 106,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Sáng tác bản hit đầu tay tại phòng thu",
+                            Title = "Hồi I - Bước Chân Đầu Tiên"
+                        },
+                        new
+                        {
+                            Id = 116,
+                            IsDeleted = false,
+                            ProjectId = 106,
+                            SequenceOrder = 2,
+                            Status = "DONE",
+                            Summary = "Đỉnh cao sự nghiệp và xung đột nghệ thuật",
+                            Title = "Hồi II - Áp Lực Hào Quang"
+                        },
+                        new
+                        {
+                            Id = 117,
+                            IsDeleted = false,
+                            ProjectId = 106,
+                            SequenceOrder = 3,
+                            Status = "DONE",
+                            Summary = "Concert bùng nổ tại Nhà Hát Lớn",
+                            Title = "Hồi III - Đêm Nhạc Để Đời"
+                        },
+                        new
+                        {
+                            Id = 118,
+                            IsDeleted = false,
+                            ProjectId = 107,
+                            SequenceOrder = 1,
+                            Status = "IN_PROGRESS",
+                            Summary = "Nét cọ đầu tiên giữa đồi mây Đà Lạt",
+                            Title = "Hồi I - Bức Tranh Dở Dang"
+                        },
+                        new
+                        {
+                            Id = 119,
+                            IsDeleted = false,
+                            ProjectId = 108,
+                            SequenceOrder = 1,
+                            Status = "DONE",
+                            Summary = "Thử nghiệm thiết bị xuyên không",
+                            Title = "Hồi I - Cỗ Máy Thời Gian"
+                        },
+                        new
+                        {
+                            Id = 120,
+                            IsDeleted = false,
+                            ProjectId = 108,
+                            SequenceOrder = 2,
+                            Status = "DONE",
+                            Summary = "Hành trình năm 1995",
+                            Title = "Hồi II - Trở Về Quá Khứ"
                         });
                 });
 
@@ -343,6 +403,60 @@ namespace CineX_API.Data.Migrations
                             Name = "Khách Lạ",
                             ProjectId = 105,
                             Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 113,
+                            CastingStatus = "APPROVED",
+                            Description = "Ngôi sao âm nhạc thập niên 90 với giọng hát thiên bẩm",
+                            Name = "Bảo Ngọc",
+                            ProjectId = 106,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 114,
+                            CastingStatus = "APPROVED",
+                            Description = "Nhạc sĩ thiên tài đứng đằng sau hàng loạt bản nhạc trữ tình",
+                            Name = "Đăng Khoa",
+                            ProjectId = 106,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 115,
+                            CastingStatus = "APPROVED",
+                            Description = "Nhà sản xuất âm nhạc quyền lực",
+                            Name = "Quang Huy",
+                            ProjectId = 106,
+                            Role = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = 116,
+                            CastingStatus = "APPROVED",
+                            Description = "Họa sĩ tài hoa tìm kiếm cảm hứng sáng tác",
+                            Name = "Hoàng",
+                            ProjectId = 107,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 117,
+                            CastingStatus = "APPROVED",
+                            Description = "Nhà vật lý phát minh cỗ máy thời gian",
+                            Name = "Giáo sư Trí",
+                            ProjectId = 108,
+                            Role = "MAIN"
+                        },
+                        new
+                        {
+                            Id = 118,
+                            CastingStatus = "APPROVED",
+                            Description = "Cô gái dịu dàng năm 1995",
+                            Name = "Linh 90s",
+                            ProjectId = 108,
+                            Role = "MAIN"
                         });
                 });
 
@@ -353,9 +467,6 @@ namespace CineX_API.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Address")
-                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -442,7 +553,90 @@ namespace CineX_API.Data.Migrations
                             ProjectId = 105,
                             Setting = "INT",
                             Time = "NIGHT"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            Name = "Sân Sân Sân Khấu Nhà Hát",
+                            Notes = "Sân khấu tráng lệ ánh đèn chùm",
+                            ProjectId = 106,
+                            Setting = "INT",
+                            Time = "NIGHT"
+                        },
+                        new
+                        {
+                            Id = 109,
+                            Name = "Phòng Thu Băng Cối",
+                            Notes = "Cách âm cổ điển thập niên 90",
+                            ProjectId = 106,
+                            Setting = "INT",
+                            Time = "DAY"
+                        },
+                        new
+                        {
+                            Id = 110,
+                            Name = "Xưởng Vẽ Đồi Cầu Đất",
+                            Notes = "Nhà gỗ nhìn ra thung lũng mây",
+                            ProjectId = 107,
+                            Setting = "INT",
+                            Time = "DAY"
+                        },
+                        new
+                        {
+                            Id = 111,
+                            Name = "Phòng Thí Nghiệm Gia Tốc",
+                            Notes = "Cỗ máy thời gian trung tâm",
+                            ProjectId = 108,
+                            Setting = "INT",
+                            Time = "NIGHT"
                         });
+                });
+
+            modelBuilder.Entity("CineX_API.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProjectTitle")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SceneId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("CineX_API.Models.Project", b =>
@@ -502,7 +696,7 @@ namespace CineX_API.Data.Migrations
                             Director = "Nguyễn A",
                             EndDate = new DateTime(2024, 6, 30, 0, 0, 0, 0, DateTimeKind.Local),
                             Genre = "Tâm lý - Tội phạm",
-                            PosterUrl = "https://via.placeholder.com/300x450/FF4D00/FFFFFF?text=Project+1",
+                            PosterUrl = "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800",
                             Progress = 0.65000000000000002,
                             StartDate = new DateTime(2024, 1, 15, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "SHOOTING",
@@ -517,7 +711,7 @@ namespace CineX_API.Data.Migrations
                             Director = "Trần B",
                             EndDate = new DateTime(2024, 8, 15, 0, 0, 0, 0, DateTimeKind.Local),
                             Genre = "Drama",
-                            PosterUrl = "https://via.placeholder.com/300x450/4C6EF5/FFFFFF?text=Project+2",
+                            PosterUrl = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800",
                             Progress = 0.40000000000000002,
                             StartDate = new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "SHOOTING",
@@ -532,7 +726,7 @@ namespace CineX_API.Data.Migrations
                             Director = "Lê C",
                             EndDate = new DateTime(2024, 7, 20, 0, 0, 0, 0, DateTimeKind.Local),
                             Genre = "Kinh dị",
-                            PosterUrl = "https://via.placeholder.com/300x450/51CF66/FFFFFF?text=Project+3",
+                            PosterUrl = "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800",
                             Progress = 0.84999999999999998,
                             StartDate = new DateTime(2024, 2, 1, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "POST_PRODUCTION",
@@ -547,7 +741,7 @@ namespace CineX_API.Data.Migrations
                             Director = "Phạm D",
                             EndDate = new DateTime(2026, 12, 12, 0, 0, 0, 0, DateTimeKind.Local),
                             Genre = "Hành động",
-                            PosterUrl = "https://via.placeholder.com/300x450/FFC9C9/000000?text=Project+4",
+                            PosterUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
                             Progress = 0.0,
                             StartDate = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "PLANNING",
@@ -562,11 +756,56 @@ namespace CineX_API.Data.Migrations
                             Director = "Hoàng E",
                             EndDate = new DateTime(2025, 11, 25, 0, 0, 0, 0, DateTimeKind.Local),
                             Genre = "Kịch tính",
-                            PosterUrl = "https://via.placeholder.com/300x450/12B886/FFFFFF?text=Project+5",
+                            PosterUrl = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",
                             Progress = 1.0,
                             StartDate = new DateTime(2025, 6, 20, 0, 0, 0, 0, DateTimeKind.Local),
                             Status = "COMPLETED",
                             Title = "Chuyến Xe Cuối Cùng"
+                        },
+                        new
+                        {
+                            Id = 106,
+                            CreatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 65,
+                            Description = "Dự án điện ảnh hoàn thiện tái hiện hành trình vinh quang của thế hệ nghệ sĩ thập niên 90.",
+                            Director = "Phạm Hoàng Anh",
+                            EndDate = new DateTime(2025, 6, 30, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Âm nhạc / Lịch sử",
+                            PosterUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800",
+                            Progress = 1.0,
+                            StartDate = new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "COMPLETED",
+                            Title = "Hào Quang Rực Rỡ"
+                        },
+                        new
+                        {
+                            Id = 107,
+                            CreatedAt = new DateTime(2026, 4, 20, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 38,
+                            Description = "Ký ức về tình yêu đầu đời giữa thành phố sương mù Đà Lạt.",
+                            Director = "Vũ Hà",
+                            EndDate = new DateTime(2026, 9, 30, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Lãng mạn / Tâm lý",
+                            PosterUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800",
+                            Progress = 0.45000000000000001,
+                            StartDate = new DateTime(2026, 5, 10, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "SHOOTING",
+                            Title = "Vệt Sáng Đêm Thu"
+                        },
+                        new
+                        {
+                            Id = 108,
+                            CreatedAt = new DateTime(2026, 1, 15, 0, 0, 0, 0, DateTimeKind.Local),
+                            CrewCount = 50,
+                            Description = "Hành trình xuyên không trở lại thập niên 90 để sửa chữa sai lầm tuổi trẻ.",
+                            Director = "Nguyễn Vũ",
+                            EndDate = new DateTime(2026, 8, 30, 0, 0, 0, 0, DateTimeKind.Local),
+                            Genre = "Viễn tưởng / Tình cảm",
+                            PosterUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
+                            Progress = 0.84999999999999998,
+                            StartDate = new DateTime(2026, 2, 1, 0, 0, 0, 0, DateTimeKind.Local),
+                            Status = "POST_PRODUCTION",
+                            Title = "Ký Ức Thời Gian"
                         });
                 });
 
@@ -887,6 +1126,84 @@ namespace CineX_API.Data.Migrations
                             Summary = "Bác Tài đón Khách Lạ lên xe giữa mưa to",
                             Time = "NIGHT",
                             Title = "Đón khách"
+                        },
+                        new
+                        {
+                            Id = 122,
+                            ActId = 115,
+                            IsDeleted = false,
+                            LocationId = 109,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Bảo Ngọc thu âm bản hit dưới sự hướng dẫn của Đăng Khoa",
+                            Time = "DAY",
+                            Title = "Bản demo đầu tiên"
+                        },
+                        new
+                        {
+                            Id = 123,
+                            ActId = 116,
+                            IsDeleted = false,
+                            LocationId = 109,
+                            SceneNumber = "2",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Bất đồng phong cách sáng tác giữa Đăng Khoa và Quang Huy",
+                            Time = "DAY",
+                            Title = "Xung đột nghệ thuật"
+                        },
+                        new
+                        {
+                            Id = 124,
+                            ActId = 117,
+                            IsDeleted = false,
+                            LocationId = 108,
+                            SceneNumber = "3",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Đêm trình diễn thăng hoa tại Nhà Hát Lớn",
+                            Time = "NIGHT",
+                            Title = "Concert bùng nổ"
+                        },
+                        new
+                        {
+                            Id = 125,
+                            ActId = 118,
+                            IsDeleted = false,
+                            LocationId = 110,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "IN_PROGRESS",
+                            Summary = "Hoàng vẽ bức họa mùa thu ngập tràn ánh nắng",
+                            Time = "DAY",
+                            Title = "Nét vẽ đầu tiên"
+                        },
+                        new
+                        {
+                            Id = 126,
+                            ActId = 119,
+                            IsDeleted = false,
+                            LocationId = 111,
+                            SceneNumber = "1",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Trí kích hoạt năng lượng từ trường",
+                            Time = "NIGHT",
+                            Title = "Kích hoạt cổng thời gian"
+                        },
+                        new
+                        {
+                            Id = 127,
+                            ActId = 120,
+                            IsDeleted = false,
+                            LocationId = 111,
+                            SceneNumber = "2",
+                            Setting = "INT",
+                            Status = "DONE",
+                            Summary = "Chuyến đi thành công trở về quá khứ",
+                            Time = "DAY",
+                            Title = "Gặp lại Linh năm 1995"
                         });
                 });
 
@@ -1069,6 +1386,61 @@ namespace CineX_API.Data.Migrations
                         {
                             SceneId = 121,
                             CharacterId = 112
+                        },
+                        new
+                        {
+                            SceneId = 122,
+                            CharacterId = 113
+                        },
+                        new
+                        {
+                            SceneId = 122,
+                            CharacterId = 114
+                        },
+                        new
+                        {
+                            SceneId = 123,
+                            CharacterId = 113
+                        },
+                        new
+                        {
+                            SceneId = 123,
+                            CharacterId = 115
+                        },
+                        new
+                        {
+                            SceneId = 124,
+                            CharacterId = 113
+                        },
+                        new
+                        {
+                            SceneId = 124,
+                            CharacterId = 114
+                        },
+                        new
+                        {
+                            SceneId = 124,
+                            CharacterId = 115
+                        },
+                        new
+                        {
+                            SceneId = 125,
+                            CharacterId = 116
+                        },
+                        new
+                        {
+                            SceneId = 126,
+                            CharacterId = 117
+                        },
+                        new
+                        {
+                            SceneId = 127,
+                            CharacterId = 117
+                        },
+                        new
+                        {
+                            SceneId = 127,
+                            CharacterId = 118
                         });
                 });
 

@@ -49,10 +49,33 @@ public class ScenesController : ODataController
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
         
-        var scene = await _context.Scenes.FindAsync(key);
+        var scene = await _context.Scenes
+            .Include(s => s.SceneCharacters)
+            .FirstOrDefaultAsync(s => s.Id == key);
+            
         if (scene == null || scene.IsDeleted) return NotFound();
         
         delta.Patch(scene);
+
+        if (delta.GetChangedPropertyNames().Contains(nameof(Scene.SceneCharacters)))
+        {
+            var existing = _context.SceneCharacters.Where(sc => sc.SceneId == key).ToList();
+            _context.SceneCharacters.RemoveRange(existing);
+
+            if (scene.SceneCharacters != null && scene.SceneCharacters.Any())
+            {
+                var incomingCharacters = scene.SceneCharacters.ToList();
+                foreach (var sc in incomingCharacters)
+                {
+                    _context.SceneCharacters.Add(new SceneCharacter
+                    {
+                        SceneId = key,
+                        CharacterId = sc.CharacterId
+                    });
+                }
+            }
+        }
+
         await _context.SaveChangesAsync();
         
         return Updated(scene);
