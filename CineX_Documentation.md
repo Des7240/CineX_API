@@ -37,11 +37,51 @@
 - `POST /odata/Locations`: Tạo mới bối cảnh.
 
 ### 2.6. Upload File (Hình ảnh Poster/Avatar)
-- `POST /api/FileUpload/upload`:
-  - **Body (form-data)**: 
-    - `file`: (File ảnh từ máy)
-    - `prefix`: (Chuỗi - ví dụ: "poster" hoặc "avatar")
-  - **Trả về**: JSON chứa URL public của file ảnh trên Cloudflare R2 để bạn lưu vào database (Trường PosterUrl hoặc ImageUrl).
+
+Tất cả endpoint upload yêu cầu `Authorization: Bearer <token>`. Chỉ nhận JPEG, PNG hoặc WebP, tối đa **5 MB**.
+
+Luồng khuyến nghị (frontend upload trực tiếp tới R2):
+
+1. `POST /api/FileUpload/presign` với JSON:
+
+   ```json
+   {
+     "fileName": "poster.jpg",
+     "contentType": "image/jpeg",
+     "fileSize": 245760,
+     "prefix": "poster"
+   }
+   ```
+
+2. API trả `uploadUrl`, `publicUrl`, `objectKey`, `expiresAt`. `uploadUrl` hết hạn sau 10 phút.
+3. Frontend `PUT` binary stream trực tiếp tới `uploadUrl`, với `Content-Type` đúng bằng giá trị đã presign.
+4. Khi PUT thành công, lưu `publicUrl` vào `PosterUrl` hoặc `ImagePath` của entity.
+
+Endpoint fallback `POST /api/FileUpload/upload` vẫn được giữ cho client cũ:
+
+- Body `multipart/form-data`: `file` và `prefix`.
+- Backend stream `IFormFile` lên R2, không copy toàn bộ sang `MemoryStream`.
+- Timeout backend: presign 15 giây, upload fallback 60 giây.
+
+### 2.6.1. CORS bắt buộc trên Cloudflare R2 (đối với Flutter Web)
+
+Trong R2 Bucket → Settings → CORS policy, cấu hình origin frontend thực tế:
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "https://your-frontend.example"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Không dùng `*` cho production nếu đã biết domain frontend. Native Android/iOS không bị browser CORS, nhưng vẫn phải gửi đúng `Content-Type` để chữ ký hợp lệ.
+
+Các biến môi trường bắt buộc: `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_ENDPOINT_URL`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`. `R2_PUBLIC_URL` phải là public/custom domain dùng để hiển thị ảnh; không được đặt bằng S3 API endpoint.
 
 ### 2.7. Cập nhật và Xóa dữ liệu (Update & Delete)
 Hệ thống **đã hỗ trợ đầy đủ** việc cập nhật và xóa cho tất cả các bảng (Projects, Acts, Scenes, Characters, Locations) thông qua các method tiêu chuẩn của OData. Cấu trúc dùng chung cho mọi bảng như sau:
@@ -70,7 +110,7 @@ Tôi đã cung cấp sẵn file `CineX_Postman_Collection.json`.
 ---
 
 ## 4. HƯỚNG DẪN CHO FRONTEND
-Hệ thống hiện tại đang được cấu hình dạng **Open API** (Không yêu cầu truyền Token ở Header).
+Các endpoint nghiệp vụ và upload yêu cầu JWT qua header `Authorization: Bearer <token>`; chỉ endpoint đăng nhập/đăng ký là public.
 - Khi lấy danh sách bảng, dùng HTTP GET.
 - Để gửi dữ liệu JSON (Tạo mới), dùng HTTP POST kèm Header `Content-Type: application/json`.
 - Khi cần lấy thông tin chi tiết nối bảng (Ví dụ lấy Scene kèm Location), hãy tận dụng sức mạnh của OData bằng cách thêm parameter `?$expand=TênBảng` vào cuối URL. Điều này giúp bạn giảm thiểu số lần phải gọi API xuống chỉ còn 1 lần duy nhất!
