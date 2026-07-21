@@ -34,7 +34,8 @@ builder.Services.AddDbContext<CineXDbContext>(options =>
             errorCodesToAdd: null)));
 
 // 3. Đăng ký Services
-builder.Services.AddScoped<IR2StorageService, R2StorageService>();
+// AmazonS3Client is thread-safe; reuse its HTTP connection pool across requests.
+builder.Services.AddSingleton<IR2StorageService, R2StorageService>();
 
 // 3.5. Cấu hình JWT Authentication
 var secretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY") ?? "SuperSecretKeyForCineXProjectNeedToBeLongEnough2026!";
