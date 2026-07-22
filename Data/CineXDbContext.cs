@@ -17,6 +17,7 @@ public class CineXDbContext : DbContext
     public DbSet<SceneCharacter> SceneCharacters { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<ProductionPlan> ProductionPlans { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +57,18 @@ public class CineXDbContext : DbContext
             .WithMany(p => p.Locations)
             .HasForeignKey(l => l.ProjectId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Phase 1 production plan: one aggregate per project, isolated from screenplay entities.
+        modelBuilder.Entity<ProductionPlan>()
+            .HasKey(plan => plan.ProjectId);
+        modelBuilder.Entity<ProductionPlan>()
+            .HasOne(plan => plan.Project)
+            .WithOne()
+            .HasForeignKey<ProductionPlan>(plan => plan.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ProductionPlan>()
+            .Property(plan => plan.Version)
+            .IsConcurrencyToken();
             
         // Thiết lập OnDelete Cascade cho Scene khi Act bị xoá
         modelBuilder.Entity<Scene>()
