@@ -83,6 +83,29 @@ Không dùng `*` cho production nếu đã biết domain frontend. Native Androi
 
 Các biến môi trường bắt buộc: `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_ENDPOINT_URL`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`. `R2_PUBLIC_URL` phải là public/custom domain dùng để hiển thị ảnh; không được đặt bằng S3 API endpoint.
 
+### 2.7. Production Plan (giai đoạn 1)
+
+Production Planner dùng một aggregate `ProductionPlan` cho mỗi Project. PostgreSQL
+là nguồn dữ liệu chuẩn; FE lưu bản sao trong SQLite để đọc offline.
+
+- `GET /api/projects/{projectId}/production-plan`: user đã xác thực được đọc.
+- `PUT /api/projects/{projectId}/production-plan`: chỉ role `PRODUCER` được ghi.
+- Payload gồm `locationDates` (LocationId → `yyyy-MM-dd`), `sceneStatuses`
+  (SceneId → `TODO`/`IN_PROGRESS`/`DONE`) và `version`.
+- Backend kiểm tra quan hệ cùng Project, ngày, status và trả HTTP 409 nếu version
+  của thiết bị đã cũ.
+- FE chỉ cập nhật SQLite sau khi PUT thành công. `SharedPreferences` chỉ được
+  dùng một lần để nhập dữ liệu production cũ trên thiết bị Producer.
+
+Ví dụ payload cập nhật:
+
+```json
+{
+  "locationDates": { "12": "2026-08-01" },
+  "sceneStatuses": { "101": "DONE" },
+  "version": 2
+}
+```
 ### 2.7. Cập nhật và Xóa dữ liệu (Update & Delete)
 Hệ thống **đã hỗ trợ đầy đủ** việc cập nhật và xóa cho tất cả các bảng (Projects, Acts, Scenes, Characters, Locations) thông qua các method tiêu chuẩn của OData. Cấu trúc dùng chung cho mọi bảng như sau:
 - **Cập nhật (PATCH)**: `PATCH /odata/TênBảng(ID)`

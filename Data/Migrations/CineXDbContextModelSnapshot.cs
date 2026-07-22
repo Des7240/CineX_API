@@ -642,6 +642,34 @@ namespace CineX_API.Data.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("CineX_API.Models.ProductionPlan", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LocationDatesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SceneStatusesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("UpdatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId");
+
+                    b.ToTable("ProductionPlans");
+                });
+
             modelBuilder.Entity("CineX_API.Models.Project", b =>
                 {
                     b.Property<int>("Id")
@@ -1536,6 +1564,17 @@ namespace CineX_API.Data.Migrations
                         .WithMany("Locations")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("CineX_API.Models.ProductionPlan", b =>
+                {
+                    b.HasOne("CineX_API.Models.Project", "Project")
+                        .WithOne()
+                        .HasForeignKey("CineX_API.Models.ProductionPlan", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Project");
                 });
