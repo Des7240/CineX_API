@@ -162,9 +162,32 @@ public class ScenesController : ODataController
     {
         var scene = await _context.Scenes.FindAsync(id);
         if (scene == null) return NotFound();
-        
+
+        if (!scene.IsDeleted) return Ok(scene);
+        if (await _context.Scenes.AnyAsync(s =>
+                s.Id != scene.Id &&
+                s.ActId == scene.ActId &&
+                !s.IsDeleted &&
+                s.SceneNumber == scene.SceneNumber))
+        {
+            return Conflict(new
+            {
+                message = $"Không thể khôi phục cảnh {scene.SceneNumber} vì số cảnh này đã được sử dụng lại trong hồi."
+            });
+        }
+
         scene.IsDeleted = false;
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new
+            {
+                message = $"Không thể khôi phục cảnh {scene.SceneNumber} vì số cảnh này đã được sử dụng lại."
+            });
+        }
         return Ok(scene);
     }
 
