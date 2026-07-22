@@ -85,7 +85,8 @@ public class CineXDbContext : DbContext
             .IsUnique();
         modelBuilder.Entity<Scene>()
             .HasIndex(s => new { s.ActId, s.SceneNumber })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("\"IsDeleted\" = false");
         modelBuilder.Entity<Scene>().ToTable(table => table.HasCheckConstraint(
             "CK_Scenes_SceneNumber_Format", "\"SceneNumber\" ~ '^[0-9]{1,4}[A-Z]?$'"));
         modelBuilder.Entity<Character>()

@@ -884,7 +884,8 @@ namespace CineX_API.Data.Migrations
                     b.HasIndex("LocationId");
 
                     b.HasIndex("ActId", "SceneNumber")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Scenes", t =>
                         {
